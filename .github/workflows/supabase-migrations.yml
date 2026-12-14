@@ -67,7 +67,7 @@ jobs:
       - name: Dry run
         run: |
           set -o pipefail
-          supabase db push --dry-run --db-url "$DB_URL" | tee "$RUNNER_TEMP/dry-run.txt"
+          supabase db push --dry-run --db-url "$DB_URL" 2>&1 | tee "$RUNNER_TEMP/dry-run.txt"
           stale=$(grep -oE '[0-9]{14}_' "$RUNNER_TEMP/dry-run.txt" | tr -d _ | awk -v max="$LAST_HAND_APPLIED" '$1 <= max' || true)
           if [ -n "$stale" ]; then
             echo "::error::Would re-run hand-applied migrations: $stale. Run this workflow with baseline=$LAST_HAND_APPLIED first."
