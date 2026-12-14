@@ -88,7 +88,7 @@ These are verified in code, not guesses. Several of your complaints trace to the
 Three independent kill switches, all live:
 
 1. **`Xomfit.entitlements`** → `aps-environment = development`. TestFlight and App Store builds issue **production** APNs tokens. Sandbox APNs rejects them with `BadDeviceToken`.
-2. **`supabase/migrations/20260402_push_notification_triggers.sql:41`** → `'use_sandbox', true` hardcoded, with the comment *"flip to false for production"*. Never flipped.
+2. **`supabase/migrations/20260402000000_push_notification_triggers.sql:41`** → `'use_sandbox', true` hardcoded, with the comment *"flip to false for production"*. Never flipped.
 3. Same file, `notify_user()` → `IF edge_url IS NULL OR service_key IS NULL THEN RETURN;`. If `app.settings.supabase_url` / `app.settings.service_role_key` aren't set as project settings, **every push silently no-ops**. Needs verification against the live project, but this is the likely reason nothing has ever arrived.
 
 The iOS side is fine: `AppDelegate` registers, saves tokens to `push_tokens` + `profiles.apns_device_token`, and handles foreground presentation and taps. `send-push/index.ts` looks correct.

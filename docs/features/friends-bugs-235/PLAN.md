@@ -29,7 +29,7 @@ The friend system is broken end-to-end: search is incomplete, tapping Add create
 11. `Xomfit/Models/Friendship.swift` and `Xomfit/Models/FriendRequest.swift` are unused legacy mock-only models with the wrong shape vs `FriendRow`. They mislead future engineers.
 
 ### DB constraints (confirmed — no migration needed)
-The `friendships` table already enforces `UNIQUE(requester_id, addressee_id)` and `CHECK status IN ('pending','accepted','declined','blocked')` at `supabase/migrations/20260312_core_tables.sql:137` (also mirrored in `20260312_all_tables.sql:59`). The "keep requesting" bug is **purely client-side**. No DB migration is part of this plan.
+The `friendships` table already enforces `UNIQUE(requester_id, addressee_id)` and `CHECK status IN ('pending','accepted','declined','blocked')` at `supabase/migrations/20260312000001_core_tables.sql:137` (also mirrored in `20260312000000_all_tables.sql:59`). The "keep requesting" bug is **purely client-side**. No DB migration is part of this plan.
 
 ## User Decisions (LOCKED)
 
@@ -399,7 +399,7 @@ Two test accounts required: **User A** and **User B**. A third account **User C*
 
 _None — all previously open questions are resolved:_
 - Search-row "Respond" UX → decision #6: compact Accept primary + small Decline below it.
-- DB unique constraint → already exists at `supabase/migrations/20260312_core_tables.sql:137`. No follow-up needed.
+- DB unique constraint → already exists at `supabase/migrations/20260312000001_core_tables.sql:137`. No follow-up needed.
 
 ## Skills / Agents to Use
 - **ios-standards skill**: consult for SwiftUI conventions (`@Observable`, `.confirmationDialog`, `NavigationStack`) before each phase.

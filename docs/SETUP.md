@@ -150,7 +150,7 @@ The main migration file creates all core tables. Run this one:
 
 ### Option A — Dashboard (easiest)
 
-Go to **SQL Editor** > **New Query** > paste the contents of `supabase/migrations/20260312_all_tables.sql` > **Run**.
+Go to **SQL Editor** > **New Query** > paste the contents of `supabase/migrations/20260312000000_all_tables.sql` > **Run**.
 
 This single file creates: profiles, friendships, workouts, workout_exercises, workout_sets, personal_records, feed_items, feed_likes, feed_comments — plus all RLS policies and indexes.
 

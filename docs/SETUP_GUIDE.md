@@ -120,13 +120,13 @@ For each file in `supabase/migrations/` (run them **in order by filename**):
 
 Run them in this order:
 ```
-1. 20260228_body_composition.sql
-2. 20260228_form_check_videos.sql
-3. 20260228_gym_checkins.sql
-4. 20260228_push_notifications.sql
-5. 20260228_workout_marketplace.sql
-6. 20260301_add_nutrition.sql
-7. 20260306_social_feed.sql
+1. 20260228000000_body_composition.sql
+2. 20260228000001_form_check_videos.sql
+3. 20260228000002_gym_checkins.sql
+4. 20260228000003_push_notifications.sql
+5. 20260228000004_workout_marketplace.sql
+6. 20260301000000_add_nutrition.sql
+7. 20260306000000_social_feed.sql
 ```
 
 ### Option B — Via Supabase CLI
