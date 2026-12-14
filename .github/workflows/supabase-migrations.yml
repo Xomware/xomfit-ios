@@ -43,9 +43,11 @@ jobs:
         with:
           path: /xomfit
 
+      # v3 points --password at the local database unless --remote is passed; pinned to the
+      # v2 behavior this workflow was written against.
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 2.75.0
 
       - run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
 
@@ -57,6 +59,7 @@ jobs:
 
       - name: Dry run
         run: |
+          set -o pipefail
           supabase db push --dry-run --password "$SUPABASE_DB_PASSWORD" | tee "$RUNNER_TEMP/dry-run.txt"
           stale=$(grep -oE '[0-9]{14}_' "$RUNNER_TEMP/dry-run.txt" | tr -d _ | awk -v max="$LAST_HAND_APPLIED" '$1 <= max' || true)
           if [ -n "$stale" ]; then
