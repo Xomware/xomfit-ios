@@ -147,10 +147,10 @@ All migrations in `supabase/migrations/`. See `docs/SETUP.md` Step 6 for how to 
 
 | Migration | Tables Created |
 |-----------|---------------|
-| `20260228_body_composition.sql` | `body_compositions` |
-| `20260228_form_check_videos.sql` | `form_check_videos` |
-| `20260228_gym_checkins.sql` | `gym_checkins` |
-| `20260228_push_notifications.sql` | push notification tables |
-| `20260228_workout_marketplace.sql` | marketplace tables |
-| `20260301_add_nutrition.sql` | `daily_nutrition` |
-| `20260306_social_feed.sql` | `social_feed_items`, `social_feed_comments`, `social_feed_likes` |
+| `20260228000000_body_composition.sql` | `body_compositions` |
+| `20260228000001_form_check_videos.sql` | `form_check_videos` |
+| `20260228000002_gym_checkins.sql` | `gym_checkins` |
+| `20260228000003_push_notifications.sql` | push notification tables |
+| `20260228000004_workout_marketplace.sql` | marketplace tables |
+| `20260301000000_add_nutrition.sql` | `daily_nutrition` |
+| `20260306000000_social_feed.sql` | `social_feed_items`, `social_feed_comments`, `social_feed_likes` |

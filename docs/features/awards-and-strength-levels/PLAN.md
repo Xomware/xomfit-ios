@@ -84,7 +84,7 @@ Two options:
    through the backend. Costs a schema change on `xomfit-backend`, but the badge
    becomes derivable from history like every other one.
 
-**Chose option 2.** Migration `20260822_beat_rest_timer.sql`; `WorkoutSet.beatRestTimer`.
+**Chose option 2.** Migration `20260822000000_beat_rest_timer.sql`; `WorkoutSet.beatRestTimer`.
 
 Original reasoning: — every other badge is a pure function of workout history,
 and one counter that isn't breaks that property. But it's a backend change, so

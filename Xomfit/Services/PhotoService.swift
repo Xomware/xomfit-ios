@@ -141,7 +141,7 @@ final class PhotoService {
         } catch {
             let message = String(describing: error).lowercased()
             if message.contains("bucket not found") || message.contains("not_found") {
-                print("[ProfileAvatar] ERROR bucket '\(avatarBucketName)' missing — run supabase/migrations/20260513_avatars_storage.sql")
+                print("[ProfileAvatar] ERROR bucket '\(avatarBucketName)' missing — run supabase/migrations/20260513000000_avatars_storage.sql")
                 throw PhotoServiceError.avatarBucketMissing(underlying: error)
             }
             print("[ProfileAvatar] ERROR upload failed: \(error)")

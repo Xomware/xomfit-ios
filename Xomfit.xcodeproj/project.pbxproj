@@ -149,13 +149,13 @@
 		F29F23002F5F635F00683551 /* SETUP.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SETUP.md; sourceTree = "<group>"; };
 		F29F23012F5F635F00683551 /* SETUP_GUIDE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = SETUP_GUIDE.md; sourceTree = "<group>"; };
 		F29F23032F5F635F00683551 /* Info.plist.example */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = Info.plist.example; sourceTree = "<group>"; };
-		F29F23052F5F635F00683551 /* 20260228_body_composition.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = 20260228_body_composition.sql; sourceTree = "<group>"; };
-		F29F23062F5F635F00683551 /* 20260228_form_check_videos.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = 20260228_form_check_videos.sql; sourceTree = "<group>"; };
-		F29F23072F5F635F00683551 /* 20260228_gym_checkins.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = 20260228_gym_checkins.sql; sourceTree = "<group>"; };
-		F29F23082F5F635F00683551 /* 20260228_push_notifications.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = 20260228_push_notifications.sql; sourceTree = "<group>"; };
-		F29F23092F5F635F00683551 /* 20260228_workout_marketplace.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = 20260228_workout_marketplace.sql; sourceTree = "<group>"; };
-		F29F230A2F5F635F00683551 /* 20260301_add_nutrition.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = 20260301_add_nutrition.sql; sourceTree = "<group>"; };
-		F29F230B2F5F635F00683551 /* 20260306_social_feed.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = 20260306_social_feed.sql; sourceTree = "<group>"; };
+		F29F23052F5F635F00683551 /* 20260228000000_body_composition.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = 20260228000000_body_composition.sql; sourceTree = "<group>"; };
+		F29F23062F5F635F00683551 /* 20260228000001_form_check_videos.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = 20260228000001_form_check_videos.sql; sourceTree = "<group>"; };
+		F29F23072F5F635F00683551 /* 20260228000002_gym_checkins.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = 20260228000002_gym_checkins.sql; sourceTree = "<group>"; };
+		F29F23082F5F635F00683551 /* 20260228000003_push_notifications.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = 20260228000003_push_notifications.sql; sourceTree = "<group>"; };
+		F29F23092F5F635F00683551 /* 20260228000004_workout_marketplace.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = 20260228000004_workout_marketplace.sql; sourceTree = "<group>"; };
+		F29F230A2F5F635F00683551 /* 20260301000000_add_nutrition.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = 20260301000000_add_nutrition.sql; sourceTree = "<group>"; };
+		F29F230B2F5F635F00683551 /* 20260306000000_social_feed.sql */ = {isa = PBXFileReference; lastKnownFileType = text; path = 20260306000000_social_feed.sql; sourceTree = "<group>"; };
 		F29F230E2F5F635F00683551 /* AnalyticsViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalyticsViewModelTests.swift; sourceTree = "<group>"; };
 		F29F23112F5F635F00683551 /* page.tsx */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.typescript; path = page.tsx; sourceTree = "<group>"; };
 		F29F23132F5F635F00683551 /* page.tsx */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.typescript; path = page.tsx; sourceTree = "<group>"; };
@@ -388,13 +388,13 @@
 		F29F230C2F5F635F00683551 /* migrations */ = {
 			isa = PBXGroup;
 			children = (
-				F29F23052F5F635F00683551 /* 20260228_body_composition.sql */,
-				F29F23062F5F635F00683551 /* 20260228_form_check_videos.sql */,
-				F29F23072F5F635F00683551 /* 20260228_gym_checkins.sql */,
-				F29F23082F5F635F00683551 /* 20260228_push_notifications.sql */,
-				F29F23092F5F635F00683551 /* 20260228_workout_marketplace.sql */,
-				F29F230A2F5F635F00683551 /* 20260301_add_nutrition.sql */,
-				F29F230B2F5F635F00683551 /* 20260306_social_feed.sql */,
+				F29F23052F5F635F00683551 /* 20260228000000_body_composition.sql */,
+				F29F23062F5F635F00683551 /* 20260228000001_form_check_videos.sql */,
+				F29F23072F5F635F00683551 /* 20260228000002_gym_checkins.sql */,
+				F29F23082F5F635F00683551 /* 20260228000003_push_notifications.sql */,
+				F29F23092F5F635F00683551 /* 20260228000004_workout_marketplace.sql */,
+				F29F230A2F5F635F00683551 /* 20260301000000_add_nutrition.sql */,
+				F29F230B2F5F635F00683551 /* 20260306000000_social_feed.sql */,
 			);
 			path = migrations;
 			sourceTree = "<group>";
