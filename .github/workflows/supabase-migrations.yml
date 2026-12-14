@@ -36,6 +36,7 @@ jobs:
     env:
       APPLY: ${{ github.ref_name == 'master' && github.event_name != 'pull_request' }}
       LAST_HAND_APPLIED: '20260822000001'
+      POOLER_HOST: aws-0-us-west-2.pooler.supabase.com
     steps:
       - uses: actions/checkout@v6
 
@@ -43,24 +44,30 @@ jobs:
         with:
           path: /xomfit
 
-      # v3 points --password at the local database unless --remote is passed; pinned to the
-      # v2 behavior this workflow was written against.
+      # Pinned so a CLI major can't change what these flags target again (v3 moved --password
+      # to the local database).
       - uses: supabase/setup-cli@v1
         with:
           version: 2.75.0
 
-      - run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+      # Runners have no IPv6 and the direct db host is IPv6-only. `supabase link` would find
+      # the IPv4 pooler itself, but only with a token holding "Connection pooling: Read".
+      - name: Pooler URL
+        run: |
+          pw=$(jq -rn --arg p "$SUPABASE_DB_PASSWORD" '$p|@uri')
+          echo "::add-mask::$pw"
+          echo "DB_URL=postgresql://postgres.$SUPABASE_PROJECT_REF:$pw@$POOLER_HOST:5432/postgres" >> "$GITHUB_ENV"
 
       - name: Baseline hand-applied migrations
         if: inputs.baseline != '' && env.APPLY == 'true'
         run: |
           versions=$(ls supabase/migrations | cut -d_ -f1 | awk -v max="${{ inputs.baseline }}" '$1 <= max')
-          supabase migration repair --status applied $versions --password "$SUPABASE_DB_PASSWORD"
+          supabase migration repair --status applied $versions --db-url "$DB_URL"
 
       - name: Dry run
         run: |
           set -o pipefail
-          supabase db push --dry-run --password "$SUPABASE_DB_PASSWORD" | tee "$RUNNER_TEMP/dry-run.txt"
+          supabase db push --dry-run --db-url "$DB_URL" | tee "$RUNNER_TEMP/dry-run.txt"
           stale=$(grep -oE '[0-9]{14}_' "$RUNNER_TEMP/dry-run.txt" | tr -d _ | awk -v max="$LAST_HAND_APPLIED" '$1 <= max' || true)
           if [ -n "$stale" ]; then
             echo "::error::Would re-run hand-applied migrations: $stale. Run this workflow with baseline=$LAST_HAND_APPLIED first."
@@ -69,7 +76,7 @@ jobs:
 
       - name: Apply
         if: env.APPLY == 'true'
-        run: supabase db push --password "$SUPABASE_DB_PASSWORD"
+        run: supabase db push --db-url "$DB_URL"
 
       # Xomify's workout-playlist cron presents this secret to starred_tracks(); Infisical
       # /xomify references the same value, so the two sides can't drift.
