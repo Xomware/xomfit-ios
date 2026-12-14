@@ -1,0 +1,87 @@
+# Applies supabase/migrations to the XomFit project. PRs get a dry run; master applies.
+#
+# Migrations before this workflow were pasted into the SQL editor by hand, so the remote
+# history doesn't know about them. Run once by hand with `baseline` set to the last
+# hand-applied version (20260822000001) to mark those applied; until then the guard below
+# refuses to push, rather than re-running every migration against production.
+#
+# Secrets come from Infisical /xomfit: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF,
+# SUPABASE_DB_PASSWORD, XOMIFY_STARRED_SECRET.
+name: Supabase migrations
+
+on:
+  push:
+    branches: [master]
+    paths: ['supabase/migrations/**', '.github/workflows/supabase-migrations.yml']
+  pull_request:
+    branches: [master]
+    paths: ['supabase/migrations/**', '.github/workflows/supabase-migrations.yml']
+  workflow_dispatch:
+    inputs:
+      baseline:
+        description: Mark every migration up to this version as already applied (one-time)
+        default: ''
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: supabase-migrations
+  cancel-in-progress: false
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      APPLY: ${{ github.ref_name == 'master' && github.event_name != 'pull_request' }}
+      LAST_HAND_APPLIED: '20260822000001'
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: Xomware/github-actions/actions/load-infisical-secrets@v1
+        with:
+          path: /xomfit
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Baseline hand-applied migrations
+        if: inputs.baseline != '' && env.APPLY == 'true'
+        run: |
+          versions=$(ls supabase/migrations | cut -d_ -f1 | awk -v max="${{ inputs.baseline }}" '$1 <= max')
+          supabase migration repair --status applied $versions --password "$SUPABASE_DB_PASSWORD"
+
+      - name: Dry run
+        run: |
+          supabase db push --dry-run --password "$SUPABASE_DB_PASSWORD" | tee "$RUNNER_TEMP/dry-run.txt"
+          stale=$(grep -oE '[0-9]{14}_' "$RUNNER_TEMP/dry-run.txt" | tr -d _ | awk -v max="$LAST_HAND_APPLIED" '$1 <= max' || true)
+          if [ -n "$stale" ]; then
+            echo "::error::Would re-run hand-applied migrations: $stale. Run this workflow with baseline=$LAST_HAND_APPLIED first."
+            exit 1
+          fi
+
+      - name: Apply
+        if: env.APPLY == 'true'
+        run: supabase db push --password "$SUPABASE_DB_PASSWORD"
+
+      # Xomify's workout-playlist cron presents this secret to starred_tracks(); Infisical
+      # /xomify references the same value, so the two sides can't drift.
+      - name: Sync Xomify secret to Vault
+        if: env.APPLY == 'true'
+        run: |
+          [[ "$XOMIFY_STARRED_SECRET" =~ ^[A-Za-z0-9]{32,}$ ]] || { echo "::error::XOMIFY_STARRED_SECRET must be 32+ alphanumerics"; exit 1; }
+          sql="do \$\$ begin
+            if exists (select 1 from vault.secrets where name = 'xomify_starred_tracks') then
+              perform vault.update_secret((select id from vault.secrets where name = 'xomify_starred_tracks'), '$XOMIFY_STARRED_SECRET');
+            else
+              perform vault.create_secret('$XOMIFY_STARRED_SECRET', 'xomify_starred_tracks');
+            end if;
+          end \$\$;"
+          curl -fsS -X POST "https://api.supabase.com/v1/projects/$SUPABASE_PROJECT_REF/database/query" \
+            -H "Authorization: Bearer $SUPABASE_ACCESS_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "$(jq -n --arg q "$sql" '{query: $q}')" > /dev/null
