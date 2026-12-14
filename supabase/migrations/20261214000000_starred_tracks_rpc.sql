@@ -1,11 +1,12 @@
 -- Starred workout tracks for Xomify's year-end workout playlist (#541).
 --
 -- Stars are read from feed_items.payload: workouts.featured_track_id was never
--- migrated, so the feed post is the only server-side copy of a star.
+-- migrated before 2026-12, so the feed post is the only server-side copy of a
+-- 2026 star.
 --
 -- Callable with the anon key, so the caller must also present the shared
--- secret stored in Vault as 'xomify_starred_tracks'. Create it once with:
---   select vault.create_secret('<secret>', 'xomify_starred_tracks');
+-- secret stored in Vault as 'xomify_starred_tracks' (synced from Infisical by
+-- .github/workflows/supabase-migrations.yml).
 create or replace function public.starred_tracks(p_secret text, p_email text, p_year int)
 returns table (title text, artist text, source text, url text, starred_at timestamptz)
 language sql
