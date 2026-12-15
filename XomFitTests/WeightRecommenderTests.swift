@@ -111,6 +111,18 @@ final class WeightRecommenderTests: XCTestCase {
         XCTAssertEqual(WeightRecommender.step(sessions: [[set(100, 5)]], equipment: .barbell), 5)
     }
 
+    func testWeightForDifferentRepsConvertsThroughOneRepMax() {
+        XCTAssertEqual(WeightRecommender.weight(forReps: 12, sessions: [[set(200, 5)]], equipment: .barbell), 165)
+    }
+
+    func testWeightForSameRepsIsTheRecommendation() {
+        XCTAssertEqual(WeightRecommender.weight(forReps: 8, sessions: [[set(100, 8)]], equipment: .barbell), 100)
+    }
+
+    func testWeightWithoutHistoryIsNil() {
+        XCTAssertNil(WeightRecommender.weight(forReps: 8, sessions: [], equipment: .barbell))
+    }
+
     func testBodyweightSetsAreNotLoaded() {
         let out = recommend([[set(0, 12), set(0, 12)]], equipment: .bodyweight, targetReps: 10)
         XCTAssertEqual(out.map(\.weight), [0, 0])

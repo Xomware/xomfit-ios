@@ -61,6 +61,17 @@ enum WeightRecommender {
         }
     }
 
+    /// Single working weight for `targetReps`: the recommended top set,
+    /// converted through Epley when its reps differ, rounded to the step.
+    /// History at 200×5 asked for 12 reps gives 165, not 200.
+    static func weight(forReps targetReps: Int, sessions: [[WorkoutSet]], equipment: Equipment) -> Double? {
+        let plan = recommend(sessions: sessions, equipment: equipment)
+        guard targetReps > 0, let top = plan.max(by: { $0.weight < $1.weight }), top.weight > 0 else { return nil }
+        let increment = step(sessions: sessions, equipment: equipment)
+        let raw = top.weight * (1 + Double(top.reps) / 30) / (1 + Double(targetReps) / 30)
+        return (raw / increment).rounded() * increment
+    }
+
     /// The load jump this lifter actually makes on this variant: the smallest
     /// change in top-set weight between consecutive sessions, clamped to
     /// 2.5–20. A 15 lb selectorized stack learns 15. Gaps inside one session
