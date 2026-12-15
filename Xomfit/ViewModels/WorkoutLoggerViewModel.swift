@@ -395,11 +395,12 @@ final class WorkoutLoggerViewModel {
                 notes: templateExercise.notes
             )
             we.selectedLaterality = templateExercise.exercise.defaultLaterality
+            // Before prefilling, so the sets come from that machine's history.
+            we.selectedMachineId = templateExercise.machineId
             we.sets = prefilledSets(for: we, count: templateExercise.targetSets)
             we.restSeconds = templateExercise.restSeconds
             // Carry the template's superset grouping into the live workout (#344).
             we.supersetGroupId = templateExercise.supersetGroupId
-            we.selectedMachineId = templateExercise.machineId
             builtExercises.append(we)
         }
         exercises = builtExercises
@@ -531,14 +532,13 @@ final class WorkoutLoggerViewModel {
         saveActiveSession(force: true)
     }
 
-    /// New sets carrying last session's numbers for this exact variant, set by
-    /// set. This used to stamp the heaviest set from last time onto every row,
-    /// keyed by exercise id alone, so a pyramid came back as all top sets and a
-    /// rope pushdown inherited the straight-bar weight.
+    /// New sets carrying the recommended numbers for this exact variant and
+    /// machine, set by set. This used to stamp the heaviest set from last time
+    /// onto every row, keyed by exercise id alone, so a pyramid came back as
+    /// all top sets and a rope pushdown inherited the straight-bar weight.
     private func prefilledSets(for exercise: WorkoutExercise, count: Int) -> [WorkoutSet] {
-        let key = ExerciseVariant.key(for: exercise)
-        return (0..<count).map { ordinal in
-            let values = history.prefill(variantKey: key, machineId: exercise.selectedMachineId, ordinal: ordinal)
+        (0..<count).map { ordinal in
+            let values = prefill(for: exercise, ordinal: ordinal)
             return WorkoutSet(
                 id: UUID().uuidString,
                 exerciseId: exercise.exercise.id,
@@ -550,27 +550,35 @@ final class WorkoutLoggerViewModel {
         }
     }
 
+    private func prefill(for exercise: WorkoutExercise, ordinal: Int) -> (weight: Double, reps: Int) {
+        history.prefill(
+            variantKey: ExerciseVariant.key(for: exercise),
+            machineId: exercise.selectedMachineId,
+            equipment: exercise.exercise.equipment,
+            ordinal: ordinal
+        )
+    }
+
     /// Applies a change to what an exercise is (variant, machine or the
     /// exercise itself) and re-prefills the pending sets that still hold the
     /// old prefill, so picking "Rope" after adding a pushdown swaps in rope
     /// history. Sets the lifter has typed into or completed are left alone.
     private func changeIdentity(exerciseIndex: Int, _ change: (inout WorkoutExercise) -> Void) {
         guard exercises.indices.contains(exerciseIndex) else { return }
-        let oldKey = ExerciseVariant.key(for: exercises[exerciseIndex])
-        let oldMachine = exercises[exerciseIndex].selectedMachineId
+        let before = exercises[exerciseIndex]
         change(&exercises[exerciseIndex])
-        let newKey = ExerciseVariant.key(for: exercises[exerciseIndex])
-        let newMachine = exercises[exerciseIndex].selectedMachineId
-        guard newKey != oldKey || newMachine != oldMachine else { return }
+        let after = exercises[exerciseIndex]
+        guard ExerciseVariant.key(for: after) != ExerciseVariant.key(for: before)
+            || after.selectedMachineId != before.selectedMachineId else { return }
 
         var ordinal = 0
         for idx in exercises[exerciseIndex].sets.indices {
             let set = exercises[exerciseIndex].sets[idx]
             guard !set.isDropSet else { continue }
             defer { ordinal += 1 }
-            let old = history.prefill(variantKey: oldKey, machineId: oldMachine, ordinal: ordinal)
+            let old = prefill(for: before, ordinal: ordinal)
             guard set.isPending, set.weight == old.weight, set.reps == old.reps else { continue }
-            let new = history.prefill(variantKey: newKey, machineId: newMachine, ordinal: ordinal)
+            let new = prefill(for: after, ordinal: ordinal)
             exercises[exerciseIndex].sets[idx].weight = new.weight
             exercises[exerciseIndex].sets[idx].reps = new.reps
         }
@@ -615,10 +623,10 @@ final class WorkoutLoggerViewModel {
                 }
             }
         }
-        // No in-session prior set logged yet — fall back to the best set from
-        // the last session of this variant.
-        let previous = history.previousSets(variantKey: ExerciseVariant.key(for: exercise), machineId: exercise.selectedMachineId)
-        return previous.max { $0.weight < $1.weight }
+        // No in-session prior set logged yet — fall back to the set in the same
+        // position last session. The heaviest set misled on pyramids: every
+        // row pointed at the top set.
+        return previousSet(exerciseIndex: exerciseIndex, setIndex: setIndex)
     }
 
     /// Heaviest set ever performed for an exercise, tie-broken on reps so
