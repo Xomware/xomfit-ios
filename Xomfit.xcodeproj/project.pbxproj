@@ -20,6 +20,7 @@
 		4361874E4BAC7BF8E4D6AAAD /* NumberEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F598AFE9ECEBE9D1CE5C308 /* NumberEntryView.swift */; };
 		4B29E29052245B3988552687 /* HealthKitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F29F23492F5F635F00683551 /* HealthKitTests.swift */; };
 		559876733DC9EF573203A679 /* SupersetPairingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E678B524FF56A6D502AF09B9 /* SupersetPairingTests.swift */; };
+		56A4ED306DCB73FD3A1C67BA /* WeightRecommenderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0068A37E0D7CB3240A8A1469 /* WeightRecommenderTests.swift */; };
 		59CED2BB74729F6E6D6C8417 /* StrengthStandardsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D34B74E81225372EA6F7B954 /* StrengthStandardsTests.swift */; };
 		5C2AA90AE5A46AC33FE64E38 /* WatchSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC49DBCE1EDC7F48166EC8AE /* WatchSessionStore.swift */; };
 		6A1EEF09B2A9B65EF5378D3E /* ExerciseMuscleDiagramTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 568B93ED9CB6F96BE8E258E3 /* ExerciseMuscleDiagramTests.swift */; };
@@ -29,7 +30,6 @@
 		8AC7AAF03202D8E47D7B253B /* TrainingNudgeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C84C61FE8D97D6A6F27FDF87 /* TrainingNudgeTests.swift */; };
 		98693D89E524AC44A696C524 /* WatchWorkoutState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 21257445D3A360054D42C415 /* WatchWorkoutState.swift */; };
 		9FA42ECEF9AB18EF0FD630C2 /* SessionManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C74D5365A1D42D343FCEB6A /* SessionManagerTests.swift */; };
-		A2D9DA19EA001353F94F1B0D /* ProgressiveOverloadEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F8269C3E626F9E0F867A286 /* ProgressiveOverloadEngineTests.swift */; };
 		A3EB3EBF73EB4B4E8164340D /* ExerciseInstructionCoverageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 827732DA0E95EA020F612BD9 /* ExerciseInstructionCoverageTests.swift */; };
 		A5CB31EA8149518294CBCF7A /* AuthValidationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50574B785553CFAF12535276 /* AuthValidationTests.swift */; };
 		A9B85412F08C856A8AE144EF /* WatchPushCadenceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD26A680A84D010B4E4BE32D /* WatchPushCadenceTests.swift */; };
@@ -106,6 +106,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		0068A37E0D7CB3240A8A1469 /* WeightRecommenderTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WeightRecommenderTests.swift; sourceTree = "<group>"; };
 		138F935F3800CBB4B66CD6CC /* WorkoutGeneratorTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutGeneratorTests.swift; sourceTree = "<group>"; };
 		1F3CBFE99B6D75BC1136FCB9 /* XomfitWatchApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = XomfitWatchApp.swift; sourceTree = "<group>"; };
 		1F5C89119347DF10938D0467 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/WatchOS.platform/Developer/SDKs/WatchOS11.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
@@ -117,7 +118,6 @@
 		3883628571952010C9F9B667 /* TierConsistencyTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TierConsistencyTests.swift; sourceTree = "<group>"; };
 		473EB31945A7063B399BD147 /* WatchWorkoutSessionManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WatchWorkoutSessionManager.swift; sourceTree = "<group>"; };
 		4ADF606A8539CC86944E51AB /* SetPrefillTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SetPrefillTests.swift; sourceTree = "<group>"; };
-		4F8269C3E626F9E0F867A286 /* ProgressiveOverloadEngineTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProgressiveOverloadEngineTests.swift; sourceTree = "<group>"; };
 		50574B785553CFAF12535276 /* AuthValidationTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AuthValidationTests.swift; sourceTree = "<group>"; };
 		568B93ED9CB6F96BE8E258E3 /* ExerciseMuscleDiagramTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ExerciseMuscleDiagramTests.swift; sourceTree = "<group>"; };
 		5C74D5365A1D42D343FCEB6A /* SessionManagerTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SessionManagerTests.swift; sourceTree = "<group>"; };
@@ -203,7 +203,6 @@
 		F29F234B2F5F635F00683551 /* PRCalculatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PRCalculatorTests.swift; sourceTree = "<group>"; };
 		F29F234C2F5F635F00683551 /* ProfileViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileViewModelTests.swift; sourceTree = "<group>"; };
 		F29F234D2F5F635F00683551 /* ProgramTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgramTests.swift; sourceTree = "<group>"; };
-		F29F234E2F5F635F00683551 /* ProgressiveOverloadEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressiveOverloadEngineTests.swift; sourceTree = "<group>"; };
 		F29F234F2F5F635F00683551 /* PRViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PRViewModelTests.swift; sourceTree = "<group>"; };
 		F29F23502F5F635F00683551 /* RecoveryTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecoveryTests.swift; sourceTree = "<group>"; };
 		F29F23512F5F635F00683551 /* SessionManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionManagerTests.swift; sourceTree = "<group>"; };
@@ -319,7 +318,6 @@
 				325D34C169BA7253ADECB318 /* AnimationTests.swift */,
 				B7B33E534C5D4F6F4A221677 /* AuthServiceTests.swift */,
 				50574B785553CFAF12535276 /* AuthValidationTests.swift */,
-				4F8269C3E626F9E0F867A286 /* ProgressiveOverloadEngineTests.swift */,
 				5C74D5365A1D42D343FCEB6A /* SessionManagerTests.swift */,
 				138F935F3800CBB4B66CD6CC /* WorkoutGeneratorTests.swift */,
 				730E45C30DECC5AA5563EAB4 /* WorkoutInsightsSeamTests.swift */,
@@ -331,6 +329,7 @@
 				88B8A97CE4A2CE2648228B1A /* GymLibraryTests.swift */,
 				9D796DFE7275099589DADC0E /* WorkoutGeneratorGymTests.swift */,
 				8E4ABE5C72239A461BA02212 /* WorkoutKeepAliveTests.swift */,
+				0068A37E0D7CB3240A8A1469 /* WeightRecommenderTests.swift */,
 			);
 			path = XomfitTests;
 			sourceTree = "<group>";
@@ -583,7 +582,6 @@
 				F29F234B2F5F635F00683551 /* PRCalculatorTests.swift */,
 				F29F234C2F5F635F00683551 /* ProfileViewModelTests.swift */,
 				F29F234D2F5F635F00683551 /* ProgramTests.swift */,
-				F29F234E2F5F635F00683551 /* ProgressiveOverloadEngineTests.swift */,
 				F29F234F2F5F635F00683551 /* PRViewModelTests.swift */,
 				F29F23502F5F635F00683551 /* RecoveryTests.swift */,
 				F29F23512F5F635F00683551 /* SessionManagerTests.swift */,
@@ -800,7 +798,6 @@
 				3AD31D27EAD82F60EE882599 /* AnimationTests.swift in Sources */,
 				2652623F55494AE501D17728 /* AuthServiceTests.swift in Sources */,
 				A5CB31EA8149518294CBCF7A /* AuthValidationTests.swift in Sources */,
-				A2D9DA19EA001353F94F1B0D /* ProgressiveOverloadEngineTests.swift in Sources */,
 				9FA42ECEF9AB18EF0FD630C2 /* SessionManagerTests.swift in Sources */,
 				06ACBBC7B67A972F6F39A214 /* WorkoutGeneratorTests.swift in Sources */,
 				0F2396BE1C58B7C7F99F5BC6 /* WorkoutInsightsSeamTests.swift in Sources */,
@@ -823,6 +820,7 @@
 				B88106339BDDE527B6F2E7E0 /* GymLibraryTests.swift in Sources */,
 				08302129E16A89B555C615D5 /* WorkoutGeneratorGymTests.swift in Sources */,
 				BBDFA6A607F588651EC2CC3F /* WorkoutKeepAliveTests.swift in Sources */,
+				56A4ED306DCB73FD3A1C67BA /* WeightRecommenderTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
