@@ -187,9 +187,9 @@ struct WorkoutExercise: Codable, Identifiable {
     var selectedPosition: ExercisePosition? = nil
     /// Laterality selection for this exercise instance. Defaults to bilateral.
     var selectedLaterality: Laterality = .bilateral
-    /// `MachineCatalog` id of the specific machine used. Local only: there is no
-    /// backend column, so it is not part of `ExerciseVariant.key` — a key built
-    /// from it could never be rebuilt from a workout fetched back from Supabase.
+    /// `MachineCatalog` id of the specific machine used. Not part of
+    /// `ExerciseVariant.key`: that key names PRs in `personal_records`, and
+    /// workouts logged before `selected_machine_id` existed have no machine.
     var selectedMachineId: String? = nil
     /// When non-nil, this exercise is part of a superset group.
     /// All exercises sharing the same UUID are performed back-to-back (1 set of A → 1 set of B → rest → ...).
