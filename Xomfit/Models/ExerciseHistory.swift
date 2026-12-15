@@ -8,6 +8,7 @@ struct ExerciseHistory {
     private struct Session {
         let sets: [WorkoutSet]
         let machineId: String?
+        let date: Date
     }
 
     /// Enough for the recommender's rules and step inference.
@@ -28,7 +29,7 @@ struct ExerciseHistory {
                 let key = ExerciseVariant.key(for: logged)
                 let working = logged.sets.filter { !$0.isDropSet && ($0.weight > 0 || $0.reps > 0) }
                 if !working.isEmpty, sessions[key, default: []].count < Self.sessionsKept {
-                    sessions[key, default: []].append(Session(sets: working, machineId: logged.selectedMachineId))
+                    sessions[key, default: []].append(Session(sets: working, machineId: logged.selectedMachineId, date: workout.startTime))
                 }
 
                 let id = logged.exercise.id
@@ -53,6 +54,15 @@ struct ExerciseHistory {
         let all = sessionsByKey[variantKey] ?? []
         let onMachine = all.filter { $0.machineId == machineId }
         return (machineId != nil && !onMachine.isEmpty ? onMachine : all).map(\.sets)
+    }
+
+    /// Sessions of whichever variant of the exercise was done most recently —
+    /// how the lifter does it now, for callers that only know the exercise.
+    func sessions(exerciseId: String) -> [[WorkoutSet]] {
+        let latest = sessionsByKey
+            .filter { $0.key.hasPrefix("\(exerciseId)|") }
+            .max { ($0.value.first?.date ?? .distantPast) < ($1.value.first?.date ?? .distantPast) }
+        return latest?.value.map(\.sets) ?? []
     }
 
     /// Working sets from the most recent session of a variant, in logged order.

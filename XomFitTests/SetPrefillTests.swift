@@ -105,6 +105,14 @@ final class ExerciseHistoryTests: XCTestCase {
         XCTAssertEqual(values.map(\.reps), [8, 7])
     }
 
+    func testSessionsByExerciseUseTheMostRecentVariant() {
+        let history = ExerciseHistory(workouts: [
+            workout(daysAgo: 1, [set(50, 12)], attachment: .rope),
+            workout(daysAgo: 2, [set(80, 10)]),
+        ])
+        XCTAssertEqual(history.sessions(exerciseId: exercise.id).first?.first?.weight, 50)
+    }
+
     func testNeverLoggedPrefillsZero() {
         let history = ExerciseHistory(workouts: [])
         XCTAssertEqual(history.prefill(variantKey: key, equipment: .barbell, ordinal: 0).weight, 0)
