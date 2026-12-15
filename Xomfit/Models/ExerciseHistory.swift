@@ -60,13 +60,22 @@ struct ExerciseHistory {
         sessions(variantKey: variantKey, machineId: machineId).first ?? []
     }
 
-    /// Weight and reps for working set `ordinal` of a variant: last session's
-    /// set in the same position, or its final set when today has more sets
-    /// than last time. Zeros when the variant has never been logged.
-    func prefill(variantKey: String, machineId: String? = nil, ordinal: Int) -> (weight: Double, reps: Int) {
-        let sets = previousSets(variantKey: variantKey, machineId: machineId)
-        guard let last = sets.last else { return (0, 0) }
-        let set = sets.indices.contains(ordinal) ? sets[ordinal] : last
+    /// Weight and reps for working set `ordinal` of a variant: the
+    /// recommender's prescription for the set in the same position, or its
+    /// final set when today has more sets than last time. Zeros when the
+    /// variant has never been logged.
+    func prefill(
+        variantKey: String,
+        machineId: String? = nil,
+        equipment: Equipment,
+        ordinal: Int
+    ) -> (weight: Double, reps: Int) {
+        let plan = WeightRecommender.recommend(
+            sessions: sessions(variantKey: variantKey, machineId: machineId),
+            equipment: equipment
+        )
+        guard let last = plan.last else { return (0, 0) }
+        let set = plan.indices.contains(ordinal) ? plan[ordinal] : last
         return (set.weight, set.reps)
     }
 }

@@ -34,7 +34,7 @@ final class ExerciseHistoryTests: XCTestCase {
 
     func testPrefillIsPerSetNotTheHeaviestSet() {
         let history = ExerciseHistory(workouts: [workout(daysAgo: 1, [set(135, 10), set(155, 8), set(175, 5)])])
-        let values = (0..<3).map { history.prefill(variantKey: key, ordinal: $0) }
+        let values = (0..<3).map { history.prefill(variantKey: key, equipment: .barbell, ordinal: $0) }
         XCTAssertEqual(values.map(\.weight), [135, 155, 175])
         XCTAssertEqual(values.map(\.reps), [10, 8, 5])
     }
@@ -45,19 +45,19 @@ final class ExerciseHistoryTests: XCTestCase {
             workout(daysAgo: 1, [set(120, 5)]),
             workout(daysAgo: 3, [set(110, 5)]),
         ])
-        XCTAssertEqual(history.prefill(variantKey: key, ordinal: 0).weight, 120)
+        XCTAssertEqual(history.prefill(variantKey: key, equipment: .barbell, ordinal: 0).weight, 120)
     }
 
     func testExtraSetsRepeatLastSessionsFinalSet() {
         let history = ExerciseHistory(workouts: [workout(daysAgo: 1, [set(135, 10), set(145, 8)])])
-        XCTAssertEqual(history.prefill(variantKey: key, ordinal: 4).weight, 145)
+        XCTAssertEqual(history.prefill(variantKey: key, equipment: .barbell, ordinal: 4).weight, 145)
     }
 
     func testDropSetsDoNotShiftPositions() {
         let history = ExerciseHistory(workouts: [
             workout(daysAgo: 1, [set(135, 10), set(95, 12, drop: true), set(145, 8)])
         ])
-        XCTAssertEqual(history.prefill(variantKey: key, ordinal: 1).weight, 145)
+        XCTAssertEqual(history.prefill(variantKey: key, equipment: .barbell, ordinal: 1).weight, 145)
     }
 
     func testVariantsDoNotShareHistory() {
@@ -66,8 +66,8 @@ final class ExerciseHistoryTests: XCTestCase {
             workout(daysAgo: 2, [set(80, 10)]),
         ])
         let rope = ExerciseVariant.key(exerciseId: exercise.id, attachment: .rope)
-        XCTAssertEqual(history.prefill(variantKey: rope, ordinal: 0).weight, 50)
-        XCTAssertEqual(history.prefill(variantKey: key, ordinal: 0).weight, 80)
+        XCTAssertEqual(history.prefill(variantKey: rope, equipment: .barbell, ordinal: 0).weight, 50)
+        XCTAssertEqual(history.prefill(variantKey: key, equipment: .barbell, ordinal: 0).weight, 80)
     }
 
     func testSameMachineSessionsWinOverMoreRecentOtherMachines() {
@@ -75,8 +75,8 @@ final class ExerciseHistoryTests: XCTestCase {
             workout(daysAgo: 1, [set(200, 10)], machine: "plate-loaded"),
             workout(daysAgo: 5, [set(120, 10)], machine: "selectorized"),
         ])
-        XCTAssertEqual(history.prefill(variantKey: key, machineId: "selectorized", ordinal: 0).weight, 120)
-        XCTAssertEqual(history.prefill(variantKey: key, machineId: "plate-loaded", ordinal: 0).weight, 200)
+        XCTAssertEqual(history.prefill(variantKey: key, machineId: "selectorized", equipment: .barbell, ordinal: 0).weight, 120)
+        XCTAssertEqual(history.prefill(variantKey: key, machineId: "plate-loaded", equipment: .barbell, ordinal: 0).weight, 200)
     }
 
     func testMachineWithNoSessionsFallsBackToTheVariant() {
@@ -84,8 +84,8 @@ final class ExerciseHistoryTests: XCTestCase {
             workout(daysAgo: 1, [set(200, 10)], machine: "plate-loaded"),
             workout(daysAgo: 3, [set(180, 10)]),
         ])
-        XCTAssertEqual(history.prefill(variantKey: key, machineId: "never-used", ordinal: 0).weight, 200)
-        XCTAssertEqual(history.prefill(variantKey: key, ordinal: 0).weight, 200)
+        XCTAssertEqual(history.prefill(variantKey: key, machineId: "never-used", equipment: .barbell, ordinal: 0).weight, 200)
+        XCTAssertEqual(history.prefill(variantKey: key, equipment: .barbell, ordinal: 0).weight, 200)
     }
 
     func testSessionsAreNewestFirstAndCapped() {
@@ -94,10 +94,21 @@ final class ExerciseHistoryTests: XCTestCase {
         XCTAssertEqual(tops, [101, 102, 103, 104, 105, 106])
     }
 
+    func testPrefillProgressesWhenTheLifterHasOutgrownTheWeight() {
+        let history = ExerciseHistory(workouts: [
+            workout(daysAgo: 1, [set(100, 10), set(100, 9)]),
+            workout(daysAgo: 4, [set(100, 9), set(100, 8)]),
+            workout(daysAgo: 8, [set(100, 8), set(100, 7)]),
+        ])
+        let values = (0..<2).map { history.prefill(variantKey: key, equipment: .barbell, ordinal: $0) }
+        XCTAssertEqual(values.map(\.weight), [105, 105])
+        XCTAssertEqual(values.map(\.reps), [8, 7])
+    }
+
     func testNeverLoggedPrefillsZero() {
         let history = ExerciseHistory(workouts: [])
-        XCTAssertEqual(history.prefill(variantKey: key, ordinal: 0).weight, 0)
-        XCTAssertEqual(history.prefill(variantKey: key, ordinal: 0).reps, 0)
+        XCTAssertEqual(history.prefill(variantKey: key, equipment: .barbell, ordinal: 0).weight, 0)
+        XCTAssertEqual(history.prefill(variantKey: key, equipment: .barbell, ordinal: 0).reps, 0)
     }
 
     func testPersonalRecordTieBreaksOnReps() {
