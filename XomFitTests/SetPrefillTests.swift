@@ -16,13 +16,14 @@ final class ExerciseHistoryTests: XCTestCase {
     private func workout(
         daysAgo: Double,
         _ sets: [WorkoutSet],
-        attachment: CableAttachment? = nil
+        attachment: CableAttachment? = nil,
+        machine: String? = nil
     ) -> Workout {
         Workout(
             id: UUID().uuidString, userId: "u", name: "W",
             exercises: [WorkoutExercise(
                 id: UUID().uuidString, exercise: exercise, sets: sets, notes: nil,
-                selectedAttachment: attachment
+                selectedAttachment: attachment, selectedMachineId: machine
             )],
             startTime: Date().addingTimeInterval(-daysAgo * 86_400),
             endTime: nil, notes: nil, location: nil, rating: nil
@@ -67,6 +68,30 @@ final class ExerciseHistoryTests: XCTestCase {
         let rope = ExerciseVariant.key(exerciseId: exercise.id, attachment: .rope)
         XCTAssertEqual(history.prefill(variantKey: rope, ordinal: 0).weight, 50)
         XCTAssertEqual(history.prefill(variantKey: key, ordinal: 0).weight, 80)
+    }
+
+    func testSameMachineSessionsWinOverMoreRecentOtherMachines() {
+        let history = ExerciseHistory(workouts: [
+            workout(daysAgo: 1, [set(200, 10)], machine: "plate-loaded"),
+            workout(daysAgo: 5, [set(120, 10)], machine: "selectorized"),
+        ])
+        XCTAssertEqual(history.prefill(variantKey: key, machineId: "selectorized", ordinal: 0).weight, 120)
+        XCTAssertEqual(history.prefill(variantKey: key, machineId: "plate-loaded", ordinal: 0).weight, 200)
+    }
+
+    func testMachineWithNoSessionsFallsBackToTheVariant() {
+        let history = ExerciseHistory(workouts: [
+            workout(daysAgo: 1, [set(200, 10)], machine: "plate-loaded"),
+            workout(daysAgo: 3, [set(180, 10)]),
+        ])
+        XCTAssertEqual(history.prefill(variantKey: key, machineId: "never-used", ordinal: 0).weight, 200)
+        XCTAssertEqual(history.prefill(variantKey: key, ordinal: 0).weight, 200)
+    }
+
+    func testSessionsAreNewestFirstAndCapped() {
+        let history = ExerciseHistory(workouts: (1...9).map { workout(daysAgo: Double($0), [set(Double(100 + $0), 5)]) })
+        let tops = history.sessions(variantKey: key).map { $0[0].weight }
+        XCTAssertEqual(tops, [101, 102, 103, 104, 105, 106])
     }
 
     func testNeverLoggedPrefillsZero() {
