@@ -4,15 +4,20 @@ import Foundation
 ///
 /// Arsenal Strength names and features come from the manufacturer's shop
 /// (theshop.myarsenalstrength.com, collections `reloaded-series`, `m-1-series`,
-/// `alpha-series`). Reloaded is plate-loaded and M-1 is selectorized. Alpha is
-/// mostly benches and racks, so only its Smith machine is listed. The M-1
-/// functional trainer and Basic Trainer cable stations are left out: they are
-/// generic cable stations, covered by `Equipment.cable` on a gym profile.
+/// `alpha-series`, `forgex`), or its main site for models the shop doesn't sell.
+/// Reloaded and FORGEX are plate-loaded and M-1 is selectorized. FORGEX pages
+/// show plate storage and no stack, so plate-loaded is inferred there.
+///
+/// Alpha is mostly benches and racks. Only pieces with their own exercise are
+/// listed: the Smith machine, stations like the glute/ham developer and sled,
+/// and rack attachments like the jammer arms and landmine. They have no stack,
+/// so they are all `.plateLoaded`. The M-1 functional trainer is left out: it
+/// is a generic cable station, covered by `Equipment.cable` on a gym profile.
 ///
 /// Grip and position overrides only list what the product page describes
 /// (e.g. the Standing Chest Press's horizontal and neutral handles).
 enum MachineCatalog {
-    static let all: [Machine] = arsenalReloaded + arsenalM1 + arsenalAlpha
+    static let all: [Machine] = arsenalReloaded + arsenalM1 + arsenalForgex + arsenalAlpha
 
     static let byId: [String: Machine] = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
 
@@ -109,6 +114,25 @@ enum MachineCatalog {
                 loading: .plateLoaded, muscleGroups: [.lats, .back, .biceps],
                 exerciseIds: ["ex-lat-pulldown", "ex-single-arm-lat-pulldown"],
                 grips: rowGrips),
+        Machine(id: "arsenal-reloaded-posterior-chain-developer", brand: arsenal, series: "Reloaded",
+                name: "Posterior Chain Developer",
+                loading: .plateLoaded, muscleGroups: [.hamstrings, .glutes, .back],
+                exerciseIds: ["ex-good-morning"]),
+        Machine(id: "arsenal-reloaded-hip-hack-press", brand: arsenal, series: "Reloaded", name: "Hip Hack Press",
+                loading: .plateLoaded, muscleGroups: [.quads, .glutes],
+                exerciseIds: ["ex-hack-squat"]),
+        Machine(id: "arsenal-reloaded-horizontal-leg-press", brand: arsenal, series: "Reloaded", name: "Horizontal Leg Press",
+                loading: .plateLoaded, muscleGroups: [.quads, .glutes, .hamstrings],
+                exerciseIds: ["ex-leg-press", "ex-single-leg-press"]),
+        Machine(id: "arsenal-reloaded-linear-smith-shoulder-press", brand: arsenal, series: "Reloaded",
+                name: "Linear Smith Shoulder Press",
+                loading: .plateLoaded, muscleGroups: [.shoulders, .triceps],
+                exerciseIds: ["ex-machine-shoulder-press"]),
+        Machine(id: "arsenal-reloaded-multi-grip-pulldown-high-row", brand: arsenal, series: "Reloaded",
+                name: "Multi Grip Pulldown/High Row",
+                loading: .plateLoaded, muscleGroups: [.lats, .back, .biceps],
+                exerciseIds: ["ex-lat-pulldown", "ex-single-arm-lat-pulldown", "ex-machine-high-row"],
+                grips: [.neutral, .underhand]),
     ]
 
     private static let arsenalM1: [Machine] = [
@@ -140,6 +164,65 @@ enum MachineCatalog {
                 loading: .selectorized, muscleGroups: [.hamstrings],
                 exerciseIds: ["ex-leg-curl"],
                 positions: [.lying]),
+        Machine(id: "arsenal-m1-bicep-curl", brand: arsenal, series: "M-1", name: "Bicep Curl",
+                loading: .selectorized, muscleGroups: [.biceps],
+                exerciseIds: ["ex-machine-curl"]),
+        Machine(id: "arsenal-m1-glute-isolator", brand: arsenal, series: "M-1", name: "Glute Isolator",
+                loading: .selectorized, muscleGroups: [.glutes],
+                exerciseIds: ["ex-glute-kickback"]),
+        Machine(id: "arsenal-m1-lat-pulldown", brand: arsenal, series: "M-1", name: "Lat Pulldown",
+                loading: .selectorized, muscleGroups: [.lats, .back, .biceps],
+                exerciseIds: ["ex-lat-pulldown", "ex-single-arm-lat-pulldown"]),
+        Machine(id: "arsenal-m1-inner-outer-thigh", brand: arsenal, series: "M-1", name: "Inner/Outer Thigh",
+                loading: .selectorized, muscleGroups: [.glutes, .quads],
+                exerciseIds: ["ex-hip-adduction-machine", "ex-hip-abduction-machine"]),
+        Machine(id: "arsenal-m1-overhead-tricep-extension", brand: arsenal, series: "M-1", name: "Overhead Tricep Extension",
+                loading: .selectorized, muscleGroups: [.triceps],
+                exerciseIds: ["ex-machine-tricep-ext"]),
+        Machine(id: "arsenal-m1-basic-trainer", brand: arsenal, series: "M-1", name: "Basic Trainer",
+                loading: .selectorized, muscleGroups: [.lats, .back, .biceps],
+                exerciseIds: ["ex-lat-pulldown", "ex-cable-row", "ex-pullup"]),
+    ]
+
+    private static let arsenalForgex: [Machine] = [
+        Machine(id: "arsenal-forgex-converging-chest-press", brand: arsenal, series: "FORGEX", name: "Converging Chest Press",
+                loading: .plateLoaded, muscleGroups: [.chest, .triceps],
+                exerciseIds: ["ex-machine-press"]),
+        Machine(id: "arsenal-forgex-wide-chest-press", brand: arsenal, series: "FORGEX", name: "Wide Chest Press",
+                loading: .plateLoaded, muscleGroups: [.chest, .triceps],
+                exerciseIds: ["ex-machine-press"]),
+        Machine(id: "arsenal-forgex-upright-decline-fly", brand: arsenal, series: "FORGEX", name: "Upright Decline Fly",
+                loading: .plateLoaded, muscleGroups: [.chest],
+                exerciseIds: ["ex-machine-decline-fly"]),
+        Machine(id: "arsenal-forgex-diverging-row", brand: arsenal, series: "FORGEX", name: "Diverging Row",
+                loading: .plateLoaded, muscleGroups: [.back, .lats],
+                exerciseIds: ["ex-machine-row", "ex-single-arm-machine-row"]),
+        Machine(id: "arsenal-forgex-seated-row", brand: arsenal, series: "FORGEX", name: "Seated Row",
+                loading: .plateLoaded, muscleGroups: [.back, .lats],
+                exerciseIds: ["ex-machine-row", "ex-single-arm-machine-row"]),
+        Machine(id: "arsenal-forgex-scorpion-high-row", brand: arsenal, series: "FORGEX", name: "Scorpion High Row",
+                loading: .plateLoaded, muscleGroups: [.lats, .back, .biceps],
+                exerciseIds: ["ex-machine-high-row"]),
+        Machine(id: "arsenal-forgex-shoulder-press", brand: arsenal, series: "FORGEX", name: "Shoulder Press",
+                loading: .plateLoaded, muscleGroups: [.shoulders, .triceps],
+                exerciseIds: ["ex-machine-shoulder-press"],
+                grips: [.wide, .close]),
+        Machine(id: "arsenal-forgex-seated-iso-bicep-curl", brand: arsenal, series: "FORGEX", name: "Seated ISO Bicep Curl",
+                loading: .plateLoaded, muscleGroups: [.biceps],
+                exerciseIds: ["ex-machine-curl"]),
+        Machine(id: "arsenal-forgex-seated-tricep-extension", brand: arsenal, series: "FORGEX", name: "Seated Tricep Extension",
+                loading: .plateLoaded, muscleGroups: [.triceps],
+                exerciseIds: ["ex-machine-tricep-ext"]),
+        Machine(id: "arsenal-forgex-leg-extension", brand: arsenal, series: "FORGEX", name: "Leg Extension",
+                loading: .plateLoaded, muscleGroups: [.quads],
+                exerciseIds: ["ex-leg-ext", "ex-single-leg-ext"]),
+        Machine(id: "arsenal-forgex-lying-leg-curl", brand: arsenal, series: "FORGEX", name: "Lying Leg Curl",
+                loading: .plateLoaded, muscleGroups: [.hamstrings],
+                exerciseIds: ["ex-leg-curl"],
+                positions: [.lying]),
+        Machine(id: "arsenal-forgex-pivot-leg-press", brand: arsenal, series: "FORGEX", name: "Pivot Leg Press",
+                loading: .plateLoaded, muscleGroups: [.quads, .glutes, .hamstrings],
+                exerciseIds: ["ex-leg-press", "ex-single-leg-press"]),
     ]
 
     private static let arsenalAlpha: [Machine] = [
@@ -148,5 +231,41 @@ enum MachineCatalog {
                 exerciseIds: ["ex-smith-squat", "ex-smith-front-squat", "ex-smith-bench-press",
                               "ex-smith-incline-press", "ex-smith-shoulder-press", "ex-smith-row",
                               "ex-smith-calf-raise"]),
+        Machine(id: "arsenal-alpha-standing-preacher-curl-bench", brand: arsenal, series: "Alpha",
+                name: "Standing Preacher Curl Bench",
+                loading: .plateLoaded, muscleGroups: [.biceps],
+                exerciseIds: ["ex-preacher-curl", "ex-spider-curl"],
+                positions: [.standing]),
+        Machine(id: "arsenal-alpha-glute-ham-developer", brand: arsenal, series: "Alpha", name: "Glute/Ham Developer",
+                loading: .plateLoaded, muscleGroups: [.hamstrings, .glutes],
+                exerciseIds: ["ex-glute-ham-raise"]),
+        Machine(id: "arsenal-alpha-45-degree-back-extension", brand: arsenal, series: "Alpha", name: "45 Degree Back Extension",
+                loading: .plateLoaded, muscleGroups: [.back, .glutes, .hamstrings],
+                exerciseIds: ["ex-back-extension"]),
+        Machine(id: "arsenal-alpha-vertical-knee-raise-dip", brand: arsenal, series: "Alpha",
+                name: "Vertical Knee Raise/Dip Station",
+                loading: .plateLoaded, muscleGroups: [.abs, .triceps, .chest],
+                exerciseIds: ["ex-captains-chair-knee-raise", "ex-dips"]),
+        Machine(id: "arsenal-alpha-sissy-squat-stand", brand: arsenal, series: "Alpha", name: "Sissy Squat Stand",
+                loading: .plateLoaded, muscleGroups: [.quads],
+                exerciseIds: ["ex-sissy-squat"]),
+        Machine(id: "arsenal-alpha-push-pull-sled", brand: arsenal, series: "Alpha", name: "Push Pull Sled",
+                loading: .plateLoaded, muscleGroups: [.quads, .glutes],
+                exerciseIds: ["ex-sled-push"]),
+        Machine(id: "arsenal-alpha-db-row-kickback-bench", brand: arsenal, series: "Alpha", name: "Dumbbell/Row Kickback Bench",
+                loading: .plateLoaded, muscleGroups: [.back, .lats, .triceps],
+                exerciseIds: ["ex-row-db", "ex-db-pullover", "ex-overhead-ext", "ex-kickbacks"]),
+        Machine(id: "arsenal-alpha-jammer-arms", brand: arsenal, series: "Alpha", name: "Jammer Arms",
+                loading: .plateLoaded, muscleGroups: [.shoulders, .chest, .triceps],
+                exerciseIds: ["ex-jammer-press"]),
+        Machine(id: "arsenal-alpha-landmine", brand: arsenal, series: "Alpha", name: "Landmine",
+                loading: .plateLoaded, muscleGroups: [.shoulders, .chest, .back],
+                exerciseIds: ["ex-landmine-press", "ex-single-arm-landmine-press", "ex-tbar-row", "ex-meadows-row"]),
+        Machine(id: "arsenal-alpha-split-squat", brand: arsenal, series: "Alpha", name: "Split Squat",
+                loading: .plateLoaded, muscleGroups: [.quads, .glutes],
+                exerciseIds: ["ex-bulgarian-split-squat"]),
+        Machine(id: "arsenal-alpha-dip-attachment", brand: arsenal, series: "Alpha", name: "Dip Attachment",
+                loading: .plateLoaded, muscleGroups: [.chest, .triceps],
+                exerciseIds: ["ex-dips", "ex-weighted-dip"]),
     ]
 }
