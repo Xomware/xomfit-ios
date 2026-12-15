@@ -180,6 +180,7 @@ enum StrengthStandards {
         "ex-db-fly":                          Profile(.horizontalPress, 0.36),
         "ex-pec-deck":                        Profile(.horizontalPress, 0.55),
         "ex-machine-incline-fly":             Profile(.horizontalPress, 0.45),
+        "ex-machine-decline-fly":             Profile(.horizontalPress, 0.55),
         "ex-cable-high-fly":                  Profile(.horizontalPress, 0.40),
         "ex-cable-low-fly":                   Profile(.horizontalPress, 0.38),
         "ex-decline-cable-fly":               Profile(.horizontalPress, 0.40),
@@ -247,6 +248,8 @@ enum StrengthStandards {
         "ex-machine-shoulder-press":          Profile(.verticalPress, 1.15),
         "ex-smith-shoulder-press":            Profile(.verticalPress, 1.10),
         "ex-viking-press":                    Profile(.verticalPress, 1.00),
+        // Leg drive, like a push press.
+        "ex-jammer-press":                    Profile(.verticalPress, 1.20),
         "ex-single-arm-db-shoulder-press":    Profile(.verticalPress, 0.80),
         "ex-single-arm-landmine-press":       Profile(.verticalPress, 0.55),
         "ex-pike-pushup":                     Profile(.verticalPress, 0.55, .bodyweightPlusAdded),
@@ -304,6 +307,7 @@ enum StrengthStandards {
         "ex-rope-deadlift-simulator":         Profile(.hinge, 0.50),
         "ex-cable-pull-through":              Profile(.hinge, 0.45),
         "ex-reverse-hyper":                   Profile(.hinge, 0.55),
+        "ex-back-extension":                  Profile(.hinge, 1.00, .bodyweightPlusAdded),
         "ex-nordic-curl":                     Profile(.legCurl, 1.40, .bodyweightPlusAdded),
         "ex-glute-ham-raise":                 Profile(.legCurl, 1.20, .bodyweightPlusAdded),
 
@@ -317,6 +321,10 @@ enum StrengthStandards {
         "ex-cable-kickback":                  Profile(.hipThrust, 0.18),
         "ex-cable-hip-abduction":             Profile(.hipThrust, 0.20),
         "ex-side-lying-hip-abduction":        Profile(.hipThrust, 0.10),
+        // Machine above cable, the same rule as the presses. Adduction has no
+        // pattern of its own and loads about the same as abduction.
+        "ex-hip-abduction-machine":           Profile(.hipThrust, 0.40),
+        "ex-hip-adduction-machine":           Profile(.hipThrust, 0.40),
 
         // MARK: Legs — machines
         "ex-leg-press":                       Profile(.legPress, 1.00),
@@ -353,6 +361,7 @@ enum StrengthStandards {
         "ex-single-arm-cable-curl":           Profile(.elbowFlexion, 0.85),
         "ex-single-arm-cable-preacher":       Profile(.elbowFlexion, 0.70),
         "ex-single-arm-machine-preacher":     Profile(.elbowFlexion, 0.85),
+        "ex-machine-curl":                    Profile(.elbowFlexion, 0.95),
 
         // MARK: Triceps
         "ex-tricep-pushdown":                 Profile(.elbowExtension, 1.00),
@@ -361,6 +370,7 @@ enum StrengthStandards {
         "ex-cable-lying-tricep-extension":    Profile(.elbowExtension, 0.85),
         "ex-overhead-ext":                    Profile(.elbowExtension, 0.70),
         "ex-cable-overhead-tri-ext":          Profile(.elbowExtension, 0.80),
+        "ex-machine-tricep-ext":              Profile(.elbowExtension, 0.95),
         "ex-single-arm-cable-oh-ext":         Profile(.elbowExtension, 0.45),
         "ex-kickbacks":                       Profile(.elbowExtension, 0.30),
 
@@ -402,6 +412,8 @@ enum StrengthStandards {
         "ex-dead-hang":                       unranked,
         "ex-plate-pinch":                     unranked,
         "ex-hanging-knee-raise":              unranked,
+        "ex-captains-chair-knee-raise":       unranked,
+        "ex-sled-push":                       unranked,
         "ex-hollow-hold":                     unranked,
         "ex-kb-turkish-getup":                unranked,
         "ex-kb-front-rack-carry":             unranked,
