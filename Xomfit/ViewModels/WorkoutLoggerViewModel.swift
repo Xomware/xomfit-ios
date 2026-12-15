@@ -538,7 +538,7 @@ final class WorkoutLoggerViewModel {
     private func prefilledSets(for exercise: WorkoutExercise, count: Int) -> [WorkoutSet] {
         let key = ExerciseVariant.key(for: exercise)
         return (0..<count).map { ordinal in
-            let values = history.prefill(variantKey: key, ordinal: ordinal)
+            let values = history.prefill(variantKey: key, machineId: exercise.selectedMachineId, ordinal: ordinal)
             return WorkoutSet(
                 id: UUID().uuidString,
                 exerciseId: exercise.exercise.id,
@@ -550,25 +550,27 @@ final class WorkoutLoggerViewModel {
         }
     }
 
-    /// Applies a change to what an exercise is (variant or the exercise itself)
-    /// and re-prefills the pending sets that still hold the old prefill, so
-    /// picking "Rope" after adding a pushdown swaps in rope history. Sets the
-    /// lifter has typed into or completed are left alone.
+    /// Applies a change to what an exercise is (variant, machine or the
+    /// exercise itself) and re-prefills the pending sets that still hold the
+    /// old prefill, so picking "Rope" after adding a pushdown swaps in rope
+    /// history. Sets the lifter has typed into or completed are left alone.
     private func changeIdentity(exerciseIndex: Int, _ change: (inout WorkoutExercise) -> Void) {
         guard exercises.indices.contains(exerciseIndex) else { return }
         let oldKey = ExerciseVariant.key(for: exercises[exerciseIndex])
+        let oldMachine = exercises[exerciseIndex].selectedMachineId
         change(&exercises[exerciseIndex])
         let newKey = ExerciseVariant.key(for: exercises[exerciseIndex])
-        guard newKey != oldKey else { return }
+        let newMachine = exercises[exerciseIndex].selectedMachineId
+        guard newKey != oldKey || newMachine != oldMachine else { return }
 
         var ordinal = 0
         for idx in exercises[exerciseIndex].sets.indices {
             let set = exercises[exerciseIndex].sets[idx]
             guard !set.isDropSet else { continue }
             defer { ordinal += 1 }
-            let old = history.prefill(variantKey: oldKey, ordinal: ordinal)
+            let old = history.prefill(variantKey: oldKey, machineId: oldMachine, ordinal: ordinal)
             guard set.isPending, set.weight == old.weight, set.reps == old.reps else { continue }
-            let new = history.prefill(variantKey: newKey, ordinal: ordinal)
+            let new = history.prefill(variantKey: newKey, machineId: newMachine, ordinal: ordinal)
             exercises[exerciseIndex].sets[idx].weight = new.weight
             exercises[exerciseIndex].sets[idx].reps = new.reps
         }
@@ -615,7 +617,7 @@ final class WorkoutLoggerViewModel {
         }
         // No in-session prior set logged yet — fall back to the best set from
         // the last session of this variant.
-        let previous = history.previousSets[ExerciseVariant.key(for: exercise)] ?? []
+        let previous = history.previousSets(variantKey: ExerciseVariant.key(for: exercise), machineId: exercise.selectedMachineId)
         return previous.max { $0.weight < $1.weight }
     }
 
@@ -653,7 +655,7 @@ final class WorkoutLoggerViewModel {
         guard let set = set(exerciseIndex: exerciseIndex, setIndex: setIndex), !set.isDropSet else { return nil }
         let exercise = exercises[exerciseIndex]
         let ordinal = exercise.sets[..<setIndex].filter { !$0.isDropSet }.count
-        let previous = history.previousSets[ExerciseVariant.key(for: exercise)] ?? []
+        let previous = history.previousSets(variantKey: ExerciseVariant.key(for: exercise), machineId: exercise.selectedMachineId)
         return previous.indices.contains(ordinal) ? previous[ordinal] : nil
     }
 
@@ -782,8 +784,9 @@ final class WorkoutLoggerViewModel {
     }
 
     func setMachine(exerciseIndex: Int, machineId: String) {
-        guard exercises.indices.contains(exerciseIndex) else { return }
-        exercises[exerciseIndex].selectedMachineId = exercises[exerciseIndex].selectedMachineId == machineId ? nil : machineId
+        changeIdentity(exerciseIndex: exerciseIndex) {
+            $0.selectedMachineId = $0.selectedMachineId == machineId ? nil : machineId
+        }
     }
 
     func setLaterality(exerciseIndex: Int, laterality: Laterality) {
