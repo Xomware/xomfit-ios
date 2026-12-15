@@ -140,7 +140,7 @@ final class AICoachViewModel {
                 case .textDelta(let chunk):
                     appendText(chunk, to: placeholderId)
                 case .toolUse(let payload):
-                    attachWorkoutPayload(payload, to: placeholderId)
+                    attachWorkoutPayload(withHistoryWeights(payload, userId: userId), to: placeholderId)
                 case .usage(let input, let output):
                     totalInputTokens += input
                     totalOutputTokens += output
@@ -489,6 +489,26 @@ final class AICoachViewModel {
         // Persist on each delta so a crash mid-stream still keeps progress.
         // UserDefaults coalesces writes so this is cheap.
         persist()
+    }
+
+    /// The model only sees a few top lifts and PRs, so its `targetWeight` for
+    /// anything else is a guess. Wherever the lifter has history, the
+    /// recommender's number replaces it.
+    private func withHistoryWeights(_ payload: WorkoutBuildPayload, userId: String?) -> WorkoutBuildPayload {
+        guard let userId, !userId.isEmpty else { return payload }
+        let history = ExerciseHistory(workouts: WorkoutService.shared.fetchWorkoutsFromCache(userId: userId))
+        var payload = payload
+        for idx in payload.exercises.indices {
+            let item = payload.exercises[idx]
+            guard let exercise = ExerciseDatabase.byId[item.exerciseId],
+                  let weight = WeightRecommender.weight(
+                      forReps: item.targetReps,
+                      sessions: history.sessions(exerciseId: exercise.id),
+                      equipment: exercise.equipment
+                  ) else { continue }
+            payload.exercises[idx].targetWeight = weight
+        }
+        return payload
     }
 
     private func attachWorkoutPayload(_ payload: WorkoutBuildPayload, to id: UUID) {

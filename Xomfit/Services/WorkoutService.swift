@@ -123,6 +123,7 @@ private struct ExerciseWithSets: Codable {
     var selectedAttachment: String?
     var selectedPosition: String?
     var selectedLaterality: String?
+    var selectedMachineId: String?
     var supersetGroupId: String?
     var restSeconds: Int?
     var notes: String?
@@ -138,6 +139,7 @@ private struct ExerciseWithSets: Codable {
         case selectedAttachment = "selected_attachment"
         case selectedPosition = "selected_position"
         case selectedLaterality = "selected_laterality"
+        case selectedMachineId = "selected_machine_id"
         case supersetGroupId = "superset_group_id"
         case restSeconds = "rest_seconds"
         case notes
@@ -168,6 +170,7 @@ private struct WorkoutExerciseInsertPayload: Encodable {
     let selected_attachment: String?
     let selected_position: String?
     let selected_laterality: String
+    let selected_machine_id: String?
     let superset_group_id: String?
     let rest_seconds: Int?
     let notes: String?
@@ -562,6 +565,7 @@ final class WorkoutService {
                 selected_attachment: workoutExercise.selectedAttachment?.rawValue,
                 selected_position: workoutExercise.selectedPosition?.rawValue,
                 selected_laterality: workoutExercise.selectedLaterality.rawValue,
+                selected_machine_id: workoutExercise.selectedMachineId,
                 superset_group_id: workoutExercise.supersetGroupId?.uuidString,
                 rest_seconds: workoutExercise.restSeconds,
                 notes: workoutExercise.notes
@@ -684,6 +688,7 @@ final class WorkoutService {
                     selectedAttachment: exRow.selectedAttachment.flatMap { CableAttachment(rawValue: $0) },
                     selectedPosition: exRow.selectedPosition.flatMap { ExercisePosition(rawValue: $0) },
                     selectedLaterality: exRow.selectedLaterality.flatMap { Laterality(rawValue: $0) } ?? .bilateral,
+                    selectedMachineId: exRow.selectedMachineId,
                     supersetGroupId: exRow.supersetGroupId.flatMap { UUID(uuidString: $0) },
                     restSeconds: exRow.restSeconds
                 )
