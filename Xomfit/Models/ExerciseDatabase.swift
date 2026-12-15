@@ -1022,10 +1022,10 @@ struct ExerciseDatabase {
                  recommendedStretchIds: ["st-overhead-tricep"]),
     ]
 
-    // MARK: - Plate-loaded machine movements
+    // MARK: - Machine and station movements
     //
-    // Lifts that only exist on a dedicated machine, added so branded machines
-    // (see `MachineCatalog`) have an exercise to map to.
+    // Lifts that only exist on a dedicated machine or station, added so branded
+    // machines (see `MachineCatalog`) have an exercise to map to.
     static let plateLoadedMachines: [Exercise] = [
         Exercise(id: "ex-pendulum-squat", name: "Pendulum Squat", muscleGroups: [.quads, .glutes], equipment: .machine, category: .compound,
                  description: "Squat on a pendulum arc. Deep knee flexion with the back fully supported.",
@@ -1052,6 +1052,41 @@ struct ExerciseDatabase {
                  description: "Fly on an incline bench with lever arms. Upper-chest stretch and squeeze.",
                  tips: ["Shoulder blades pinned to the bench", "Soft elbows throughout", "Let the stretch happen under control"],
                  recommendedStretchIds: ["st-doorway-chest"]),
+        Exercise(id: "ex-machine-decline-fly", name: "Decline Machine Fly", muscleGroups: [.chest], equipment: .machine, category: .isolation,
+                 description: "Seated fly with the arms sweeping down and in. Lower-chest squeeze.",
+                 tips: ["Set the seat so the handles start at shoulder height", "Bring the hands down toward the lower ribs", "Soft elbows, no pressing"],
+                 supportsUnilateral: true,
+                 recommendedStretchIds: ["st-doorway-chest"]),
+        Exercise(id: "ex-machine-curl", name: "Machine Bicep Curl", muscleGroups: [.biceps], equipment: .machine, category: .isolation,
+                 description: "Seated curl over a pad with the elbows fixed. No swinging possible.",
+                 tips: ["Line the elbows up with the machine's pivot", "Full stretch at the bottom", "Lower slowly"],
+                 supportsUnilateral: true,
+                 recommendedStretchIds: ["st-bicep-wall"]),
+        Exercise(id: "ex-machine-tricep-ext", name: "Machine Tricep Extension", muscleGroups: [.triceps], equipment: .machine, category: .isolation,
+                 description: "Seated tricep extension on a lever arm. Long-head stretch with the arms overhead.",
+                 tips: ["Line the elbows up with the machine's pivot", "Keep the elbows from flaring", "Lock out fully"],
+                 recommendedStretchIds: ["st-overhead-tricep"]),
+        Exercise(id: "ex-hip-adduction-machine", name: "Hip Adduction Machine", muscleGroups: [.glutes, .quads], equipment: .machine, category: .isolation,
+                 description: "Seated, squeeze the pads together. Inner-thigh work squats barely touch.",
+                 tips: ["Start at a stretch you can control", "Sit tall against the back pad", "Pause with the pads together"]),
+        Exercise(id: "ex-hip-abduction-machine", name: "Hip Abduction Machine", muscleGroups: [.glutes], equipment: .machine, category: .isolation,
+                 description: "Seated, push the pads apart. Glute medius isolation.",
+                 tips: ["Lean slightly forward for more glute", "Push out with the knees, not the feet", "Control the return"],
+                 recommendedStretchIds: ["st-figure-four"]),
+        Exercise(id: "ex-jammer-press", name: "Jammer Press", muscleGroups: [.shoulders, .triceps, .quads], equipment: .machine, category: .compound,
+                 description: "Drive the lever arms up and out from a quarter squat. Leg drive into a press.",
+                 tips: ["Dip at the knees, then drive", "Finish with the arms locked out", "Train one arm at a time to fix imbalances"],
+                 supportsUnilateral: true),
+        Exercise(id: "ex-back-extension", name: "45° Back Extension", muscleGroups: [.back, .glutes, .hamstrings], equipment: .bodyweight, category: .compound,
+                 description: "Hinge over the pad on a 45° bench. Hold a plate to load it.",
+                 tips: ["Pad just below the hip crease", "Squeeze the glutes to come up", "Stop at a straight line, don't arch"],
+                 recommendedStretchIds: ["st-hamstring-stretch"]),
+        Exercise(id: "ex-captains-chair-knee-raise", name: "Captain's Chair Knee Raise", muscleGroups: [.abs], equipment: .bodyweight, category: .isolation,
+                 description: "Knee raise with the forearms on pads, so grip isn't the limit.",
+                 tips: ["Back flat against the pad", "Curl the pelvis up, do not just lift the knees", "Lower slowly"]),
+        Exercise(id: "ex-sled-push", name: "Sled Push", muscleGroups: [.quads, .glutes, .calves], equipment: .other, category: .compound,
+                 description: "Drive a loaded sled across the floor. Leg work with no eccentric, so little soreness.",
+                 tips: ["Arms locked or bent, body at a low angle", "Short, powerful steps", "Push for distance or time"]),
     ]
 
     // MARK: - Search
