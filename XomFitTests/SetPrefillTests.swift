@@ -176,11 +176,36 @@ final class ProgressionPrefillTests: XCTestCase {
         XCTAssertEqual(sut.exercises[0].sets[1].reps, 12)
     }
 
-    func testEmptyNextSetStillGetsProgression() {
+    func testEmptySetsTakeTheCompletedNumbers() {
+        sut.updateSet(exerciseIndex: 0, setIndex: 0, weight: 100, reps: 10)
+        sut.completeSet(exerciseIndex: 0, setIndex: 0)
+        XCTAssertEqual(sut.exercises[0].sets.dropFirst().map(\.weight), [100, 100])
+        XCTAssertEqual(sut.exercises[0].sets.dropFirst().map(\.reps), [10, 10])
+    }
+
+    func testUntouchedSetsFollowAHeavierSet() {
+        sut.updateSet(exerciseIndex: 0, setIndex: 0, weight: 100, reps: 10)
+        sut.completeSet(exerciseIndex: 0, setIndex: 0)
+        sut.updateSet(exerciseIndex: 0, setIndex: 1, weight: 110, reps: 8)
+        sut.completeSet(exerciseIndex: 0, setIndex: 1)
+        XCTAssertEqual(sut.exercises[0].sets[2].weight, 110)
+        XCTAssertEqual(sut.exercises[0].sets[2].reps, 10)
+    }
+
+    func testTypedIntoSetsDoNotFollow() {
+        sut.updateSet(exerciseIndex: 0, setIndex: 2, weight: 60, reps: 15)
         sut.updateSet(exerciseIndex: 0, setIndex: 0, weight: 100, reps: 10)
         sut.completeSet(exerciseIndex: 0, setIndex: 0)
         XCTAssertEqual(sut.exercises[0].sets[1].weight, 100)
-        XCTAssertEqual(sut.exercises[0].sets[1].reps, 11)
+        XCTAssertEqual(sut.exercises[0].sets[2].weight, 60)
+        XCTAssertEqual(sut.exercises[0].sets[2].reps, 15)
+    }
+
+    func testAddedSetFollowsToo() {
+        sut.addSet(to: 0)
+        sut.updateSet(exerciseIndex: 0, setIndex: 0, weight: 80, reps: 12)
+        sut.completeSet(exerciseIndex: 0, setIndex: 0)
+        XCTAssertEqual(sut.exercises[0].sets[3].weight, 80)
     }
 
     func testPreviousSetIsNilForDropSetRows() {

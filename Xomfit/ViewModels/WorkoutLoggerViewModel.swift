@@ -278,6 +278,7 @@ final class WorkoutLoggerViewModel {
         activeUserId = userId
         workoutId = UUID().uuidString
         cachedHistory = nil
+        plannedValues = [:]
         startSessionTicker()
         newPR = nil
         activeCelebration = nil
@@ -539,7 +540,7 @@ final class WorkoutLoggerViewModel {
     private func prefilledSets(for exercise: WorkoutExercise, count: Int) -> [WorkoutSet] {
         (0..<count).map { ordinal in
             let values = prefill(for: exercise, ordinal: ordinal)
-            return WorkoutSet(
+            let set = WorkoutSet(
                 id: UUID().uuidString,
                 exerciseId: exercise.exercise.id,
                 weight: values.weight,
@@ -547,8 +548,16 @@ final class WorkoutLoggerViewModel {
                 isPersonalRecord: false,
                 completedAt: Date.distantPast
             )
+            plannedValues[set.id] = values
+            return set
         }
     }
+
+    /// What the app filled into each pending set, by set id. A set still
+    /// holding its planned numbers hasn't been touched by the lifter, so it
+    /// may follow the weight they actually use. Not persisted: after crash
+    /// recovery nothing shifts, which errs toward leaving numbers alone.
+    @ObservationIgnored private var plannedValues: [String: (weight: Double, reps: Int)] = [:]
 
     private func prefill(for exercise: WorkoutExercise, ordinal: Int) -> (weight: Double, reps: Int) {
         history.prefill(
@@ -581,6 +590,7 @@ final class WorkoutLoggerViewModel {
             let new = prefill(for: after, ordinal: ordinal)
             exercises[exerciseIndex].sets[idx].weight = new.weight
             exercises[exerciseIndex].sets[idx].reps = new.reps
+            plannedValues[set.id] = new
         }
     }
 
@@ -832,6 +842,7 @@ final class WorkoutLoggerViewModel {
             completedAt: Date.distantPast   // distantPast = not yet completed
         )
         exercises[exerciseIndex].sets.append(newSet)
+        plannedValues[newSet.id] = (newSet.weight, newSet.reps)
     }
 
     func updateSet(exerciseIndex: Int, setIndex: Int, weight: Double, reps: Int) {
@@ -929,14 +940,7 @@ final class WorkoutLoggerViewModel {
                 )
             }
 
-            // Auto-fill next set with progressive overload suggestion.
-            // Only prefill when the next set is incomplete and not a drop set.
-            prefillNextSetWithProgression(
-                exerciseIndex: exerciseIndex,
-                completedSetIndex: setIndex,
-                completedWeight: set.weight,
-                completedReps: set.reps
-            )
+            followCompletedSet(exerciseIndex: exerciseIndex, setIndex: setIndex)
 
             // Check if all sets in this exercise are now complete
             let allDone = exercises[exerciseIndex].sets.allSatisfy { !$0.isPending }
@@ -1008,66 +1012,26 @@ final class WorkoutLoggerViewModel {
 
     // MARK: - Progressive Overload Auto-fill
 
-    /// Auto-fill the next incomplete set with a progressive overload suggestion based on
-    /// what the user just completed. Uses a simple double-progression model:
-    /// - If user hit 12+ reps: suggest +5 lbs at 8 reps (move to next weight)
-    /// - If user hit 8-11 reps: suggest same weight, +1 rep (work toward 12)
-    /// - If user hit < 8 reps: suggest same weight, same reps (consolidate)
-    ///
-    /// Only prefills sets that are:
-    /// - Incomplete (completedAt == distantPast)
-    /// - Not drop sets (drop sets inherit from parent, not progression)
-    /// - Empty (weight and reps both 0)
-    private func prefillNextSetWithProgression(
-        exerciseIndex: Int,
-        completedSetIndex: Int,
-        completedWeight: Double,
-        completedReps: Int
-    ) {
-        guard exercises.indices.contains(exerciseIndex) else { return }
-        guard completedWeight > 0, completedReps > 0 else { return }
+    /// Moves the lifter's untouched pending sets by however far the completed
+    /// set strayed from its plan. Prefilled 100, did 110: the rest go up 10.
+    /// A set with nothing planned (no history) takes the completed numbers.
+    /// Sets the lifter typed into, completed sets and drop sets are left alone.
+    private func followCompletedSet(exerciseIndex: Int, setIndex: Int) {
+        let done = exercises[exerciseIndex].sets[setIndex]
+        guard !done.isDropSet, done.weight > 0 || done.reps > 0,
+              let donePlan = plannedValues[done.id] else { return }
+        let delta = done.weight - donePlan.weight
 
-        // Find the next incomplete, non-drop set in this exercise
-        let sets = exercises[exerciseIndex].sets
-        let nextSetIndex = sets.indices.first { idx in
-            idx > completedSetIndex
-            && sets[idx].isPending
-            && !sets[idx].isDropSet
+        for idx in exercises[exerciseIndex].sets.indices where idx > setIndex {
+            let set = exercises[exerciseIndex].sets[idx]
+            guard set.isPending, !set.isDropSet,
+                  let planned = plannedValues[set.id],
+                  set.weight == planned.weight, set.reps == planned.reps else { continue }
+            let next = (weight: max(planned.weight + delta, 0), reps: planned.reps == 0 ? done.reps : planned.reps)
+            exercises[exerciseIndex].sets[idx].weight = next.weight
+            exercises[exerciseIndex].sets[idx].reps = next.reps
+            plannedValues[set.id] = next
         }
-
-        guard let nextIdx = nextSetIndex else { return }
-
-        // Only fill a set that holds nothing. A set carrying last session's
-        // numbers usually equals the one just completed, and treating that as
-        // "untouched" overwrote the remembered weight with +1 rep or +5 lbs.
-        let nextSet = sets[nextIdx]
-        guard nextSet.weight == 0, nextSet.reps == 0 else { return }
-
-        // Double-progression logic:
-        // - Rep target range is typically 8-12 for hypertrophy
-        // - Hit top of range (12+): add weight, reset to bottom of range
-        // - In range (8-11): same weight, add a rep
-        // - Below range (<8): same weight, same reps (need to build up)
-
-        let suggestedWeight: Double
-        let suggestedReps: Int
-
-        if completedReps >= 12 {
-            // User hit or exceeded top of range — progress to heavier weight
-            suggestedWeight = completedWeight + 5
-            suggestedReps = 8
-        } else if completedReps >= 8 {
-            // User is in the working range — suggest one more rep
-            suggestedWeight = completedWeight
-            suggestedReps = completedReps + 1
-        } else {
-            // User is below target range — consolidate at current weight/reps
-            suggestedWeight = completedWeight
-            suggestedReps = completedReps
-        }
-
-        exercises[exerciseIndex].sets[nextIdx].weight = suggestedWeight
-        exercises[exerciseIndex].sets[nextIdx].reps = suggestedReps
     }
 
     // MARK: - Supersets
