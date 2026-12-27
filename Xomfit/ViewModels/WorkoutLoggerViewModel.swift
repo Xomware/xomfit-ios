@@ -1040,9 +1040,27 @@ final class WorkoutLoggerViewModel {
         exercises[exerciseIndex].sets[setIndex].curveSetting = setting
         guard untouched else { return }
         let values = prefill(for: exercises[exerciseIndex], setIndex: setIndex)
+        // No history anywhere on this lift: keep the numbers the set already has.
+        guard values.weight > 0 || values.reps > 0 else { return }
         exercises[exerciseIndex].sets[setIndex].weight = values.weight
         exercises[exerciseIndex].sets[setIndex].reps = values.reps
         plannedValues[set.id] = values
+    }
+
+    /// Tags the exercise's pending working sets with `settings` in order,
+    /// adding sets when there are fewer. Completed sets keep what they were done at.
+    func applyCurveProgram(exerciseIndex: Int, settings: [Int]) {
+        guard exercises.indices.contains(exerciseIndex) else { return }
+        var pending = exercises[exerciseIndex].sets.indices.filter {
+            exercises[exerciseIndex].sets[$0].isPending && !exercises[exerciseIndex].sets[$0].isDropSet
+        }
+        while pending.count < settings.count {
+            addSet(to: exerciseIndex)
+            pending.append(exercises[exerciseIndex].sets.count - 1)
+        }
+        for (setIndex, setting) in zip(pending, settings) {
+            setCurveSetting(exerciseIndex: exerciseIndex, setIndex: setIndex, to: setting)
+        }
     }
 
     // MARK: - Progressive Overload Auto-fill
