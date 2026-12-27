@@ -23,6 +23,27 @@ struct FeedItemRow: Codable {
     }
 }
 
+extension FeedItemRow {
+    /// `payload` is jsonb. Rows written so far hold the activity as a JSON *string*
+    /// (#552); rows written as an object are re-serialized, so every reader keeps
+    /// parsing `payload` as text whichever shape the row has.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        userId = try c.decode(String.self, forKey: .userId)
+        activityType = try c.decode(String.self, forKey: .activityType)
+        caption = try c.decodeIfPresent(String.self, forKey: .caption)
+        visibility = try c.decode(String.self, forKey: .visibility)
+        createdAt = try c.decode(String.self, forKey: .createdAt)
+        if let text = try? c.decode(String.self, forKey: .payload) {
+            payload = text
+        } else {
+            let object = try c.decode(AnyJSON.self, forKey: .payload)
+            payload = String(decoding: try JSONEncoder().encode(object), as: UTF8.self)
+        }
+    }
+}
+
 struct FeedLikeRow: Codable {
     let id: String
     let feedItemId: String
