@@ -40,6 +40,7 @@ private struct WorkoutSetRow: Codable {
     var beatRestTimer: Bool?
     var isDropSet: Bool?
     var videoURL: String?
+    var curveSetting: Int?
 
     enum CodingKeys: String, CodingKey {
         case id
@@ -55,6 +56,7 @@ private struct WorkoutSetRow: Codable {
         case isDropSet = "is_drop_set"
         case beatRestTimer = "beat_rest_timer"
         case videoURL = "video_url"
+        case curveSetting = "curve_setting"
     }
 }
 
@@ -190,6 +192,7 @@ private struct WorkoutSetInsertPayload: Encodable {
     let is_drop_set: Bool
     let beat_rest_timer: Bool
     let video_url: String?
+    let curve_setting: Int?
 }
 
 private struct WorkoutTrackInsertPayload: Encodable {
@@ -596,7 +599,8 @@ final class WorkoutService {
                     beat_rest_timer: workoutSet.beatRestTimer,
                     // Prefer the uploaded URL; a local-only file URL is
                     // meaningless on another device, so it is not persisted.
-                    video_url: workoutSet.videoRemoteURL?.absoluteString
+                    video_url: workoutSet.videoRemoteURL?.absoluteString,
+                    curve_setting: workoutSet.curveSetting
                 )
             }
         }
@@ -675,6 +679,7 @@ final class WorkoutService {
                             // migration. False is honest there: the app was not
                             // recording it, so we do not know and must not guess.
                             beatRestTimer: setRow.beatRestTimer ?? false,
+                            curveSetting: setRow.curveSetting,
                             videoRemoteURL: setRow.videoURL.flatMap { URL(string: $0) }
                         )
                     }

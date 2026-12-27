@@ -1010,6 +1010,12 @@ final class WorkoutLoggerViewModel {
             exercises[exerciseIndex].sets[setIndex].weightMode == .total ? .perSide : .total
     }
 
+    func setCurveSetting(exerciseIndex: Int, setIndex: Int, to setting: Int?) {
+        guard exercises.indices.contains(exerciseIndex),
+              exercises[exerciseIndex].sets.indices.contains(setIndex) else { return }
+        exercises[exerciseIndex].sets[setIndex].curveSetting = setting
+    }
+
     // MARK: - Progressive Overload Auto-fill
 
     /// Moves the lifter's untouched pending sets by however far the completed

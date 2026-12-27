@@ -1752,6 +1752,9 @@ private struct ExerciseCard: View {
             onToggleSkip: {
                 viewModel.toggleSkip(exerciseIndex: exerciseIndex, setIndex: setIdx)
             },
+            onCurveSettingChange: exercise.selectedMachine?.hasCurveSetting == true ? { value in
+                viewModel.setCurveSetting(exerciseIndex: exerciseIndex, setIndex: setIdx, to: value)
+            } : nil,
             lateralityLabel: exercise.selectedLaterality != .bilateral ? (exercise.exercise.muscleGroups.contains(where: { [.quads, .hamstrings, .glutes, .calves].contains($0) }) ? "/leg" : "/arm") : nil,
             lastSet: viewModel.lastSetHint(exerciseIndex: exerciseIndex, setIndex: setIdx),
             previousSet: viewModel.previousSet(exerciseIndex: exerciseIndex, setIndex: setIdx),
