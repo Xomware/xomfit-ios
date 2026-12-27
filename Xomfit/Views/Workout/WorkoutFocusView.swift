@@ -146,7 +146,7 @@ struct WorkoutFocusView: View {
 
                     // MIDDLE — weight / reps / done at natural content height.
                     VStack(spacing: Theme.Spacing.md) {
-                        if let machine = exercise?.selectedMachine, machine.hasCurveSetting {
+                        if let machine = exercise.selectedMachine, machine.hasCurveSetting {
                             CurveSettingPicker(setting: currentSet.curveSetting, loading: machine.loading) { value in
                                 viewModel.setCurveSetting(
                                     exerciseIndex: viewModel.focusExerciseIndex,
