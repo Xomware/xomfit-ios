@@ -27,6 +27,8 @@ struct Machine: Identifiable, Hashable {
     var grips: [GripType]? = nil
     /// Overrides the exercise's position options while this machine is selected.
     var positions: [ExercisePosition]? = nil
+    /// Has Prime SmartStrength curve settings 1–5, so the same weight is not comparable across settings.
+    var hasCurveSetting = false
 
     var displayName: String { "\(series) \(name)" }
 }
