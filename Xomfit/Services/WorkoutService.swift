@@ -90,6 +90,8 @@ private struct WorkoutWithRelations: Codable {
     let location: String?
     let rating: Int?
     let detailedRatings: WorkoutRatings?
+    let featuredTrackId: String?
+    let shareFullSoundtrack: Bool?
     let createdAt: String?
     let workoutExercises: [ExerciseWithSets]
     let workoutTracks: [WorkoutTrackRow]
@@ -104,6 +106,8 @@ private struct WorkoutWithRelations: Codable {
         case location
         case rating
         case detailedRatings = "detailed_ratings"
+        case featuredTrackId = "featured_track_id"
+        case shareFullSoundtrack = "share_full_soundtrack"
         case createdAt = "created_at"
         case workoutExercises = "workout_exercises"
         case workoutTracks = "workout_tracks"
@@ -158,6 +162,8 @@ private struct WorkoutInsertPayload: Encodable {
     let location: String?
     let rating: Int?
     let detailed_ratings: WorkoutRatings?
+    let featured_track_id: String?
+    let share_full_soundtrack: Bool
 }
 
 private struct WorkoutExerciseInsertPayload: Encodable {
@@ -424,12 +430,6 @@ final class WorkoutService {
     /// Update the featured-track pick on a previously-saved workout. Writes the
     /// new value to the local cache immediately and pushes to Supabase
     /// best-effort. Patches the matching feed item so the card refreshes.
-    ///
-    /// Tolerant of missing columns — the `workouts.featured_track_id` /
-    /// `workouts.share_full_soundtrack` Supabase columns may not exist yet, in
-    /// which case the remote update is logged and swallowed so the local cache
-    /// + feed item still reflect the edit (the source of truth on first
-    /// hydration after the migration ships will be the local cache).
     @discardableResult
     func setFeaturedTrack(workoutId: String, trackId: String?) async -> Bool {
         // 1. Patch local cache so the next read of this workout sees the edit.
@@ -450,7 +450,7 @@ final class WorkoutService {
                 .execute()
         } catch {
             remoteOK = false
-            print("[WorkoutService] setFeaturedTrack remote update failed (likely missing column — will retry once migration ships): \(error.localizedDescription)")
+            print("[WorkoutService] setFeaturedTrack remote update failed: \(error.localizedDescription)")
         }
 
         // 3. Patch the feed item activity payload so the card reflects the change.
@@ -464,8 +464,8 @@ final class WorkoutService {
     }
 
     /// Update the share-full-soundtrack toggle on a previously-saved workout.
-    /// Same tolerance pattern as `setFeaturedTrack` — local cache and feed
-    /// item are always patched; the Supabase column update is best-effort.
+    /// Same pattern as `setFeaturedTrack`: local cache and feed item are always
+    /// patched; the Supabase update is best-effort.
     @discardableResult
     func setShareFullSoundtrack(workoutId: String, enabled: Bool) async -> Bool {
         var workouts = loadAllFromCache()
@@ -484,7 +484,7 @@ final class WorkoutService {
                 .execute()
         } catch {
             remoteOK = false
-            print("[WorkoutService] setShareFullSoundtrack remote update failed (likely missing column): \(error.localizedDescription)")
+            print("[WorkoutService] setShareFullSoundtrack remote update failed: \(error.localizedDescription)")
         }
 
         do {
@@ -538,7 +538,9 @@ final class WorkoutService {
             notes: workout.notes,
             location: workout.location,
             rating: workout.rating,
-            detailed_ratings: workout.detailedRatings
+            detailed_ratings: workout.detailedRatings,
+            featured_track_id: workout.featuredTrackId,
+            share_full_soundtrack: workout.shareFullSoundtrack
         )
 
         try await supabase
@@ -716,6 +718,10 @@ final class WorkoutService {
             location: row.location,
             rating: row.rating,
             tracks: tracks,
+            // Tracks rebuild their ids through UUID, whose uuidString is uppercase,
+            // and `featuredTrack` matches on that string.
+            featuredTrackId: row.featuredTrackId?.uppercased(),
+            shareFullSoundtrack: row.shareFullSoundtrack ?? true,
             detailedRatings: row.detailedRatings
         )
     }
