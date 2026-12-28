@@ -50,10 +50,20 @@ struct ExerciseHistory {
     /// that another machine's weight is a bad guess. Falls back to every
     /// session of the variant when that machine has none yet, which includes
     /// everything logged before the machine was persisted.
-    func sessions(variantKey: String, machineId: String? = nil) -> [[WorkoutSet]] {
+    ///
+    /// With a curve setting, only that setting's sets, falling back to the
+    /// machine's other settings when it has never been used.
+    func sessions(variantKey: String, machineId: String? = nil, curveSetting: Int? = nil) -> [[WorkoutSet]] {
         let all = sessionsByKey[variantKey] ?? []
         let onMachine = all.filter { $0.machineId == machineId }
-        return (machineId != nil && !onMachine.isEmpty ? onMachine : all).map(\.sets)
+        let sessions = (machineId != nil && !onMachine.isEmpty ? onMachine : all).map(\.sets)
+        guard let curveSetting else { return sessions }
+        let atSetting = Self.filter(sessions, curveSetting: curveSetting)
+        return atSetting.isEmpty ? sessions : atSetting
+    }
+
+    private static func filter(_ sessions: [[WorkoutSet]], curveSetting: Int) -> [[WorkoutSet]] {
+        sessions.map { $0.filter { $0.curveSetting == curveSetting } }.filter { !$0.isEmpty }
     }
 
     /// Sessions of whichever variant of the exercise was done most recently —
@@ -66,8 +76,12 @@ struct ExerciseHistory {
     }
 
     /// Working sets from the most recent session of a variant, in logged order.
-    func previousSets(variantKey: String, machineId: String? = nil) -> [WorkoutSet] {
-        sessions(variantKey: variantKey, machineId: machineId).first ?? []
+    /// With a curve setting, the most recent sets at exactly that setting — the
+    /// reference column must not show a number from a different load.
+    func previousSets(variantKey: String, machineId: String? = nil, curveSetting: Int? = nil) -> [WorkoutSet] {
+        let all = sessions(variantKey: variantKey, machineId: machineId)
+        guard let curveSetting else { return all.first ?? [] }
+        return Self.filter(all, curveSetting: curveSetting).first ?? []
     }
 
     /// Weight and reps for working set `ordinal` of a variant: the
@@ -77,11 +91,12 @@ struct ExerciseHistory {
     func prefill(
         variantKey: String,
         machineId: String? = nil,
+        curveSetting: Int? = nil,
         equipment: Equipment,
         ordinal: Int
     ) -> (weight: Double, reps: Int) {
         let plan = WeightRecommender.recommend(
-            sessions: sessions(variantKey: variantKey, machineId: machineId),
+            sessions: sessions(variantKey: variantKey, machineId: machineId, curveSetting: curveSetting),
             equipment: equipment
         )
         guard let last = plan.last else { return (0, 0) }
