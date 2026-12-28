@@ -308,6 +308,7 @@ enum StrengthStandards {
         "ex-cable-pull-through":              Profile(.hinge, 0.45),
         "ex-reverse-hyper":                   Profile(.hinge, 0.55),
         "ex-back-extension":                  Profile(.hinge, 1.00, .bodyweightPlusAdded),
+        "ex-machine-back-extension":          Profile(.hinge, 0.60),
         "ex-nordic-curl":                     Profile(.legCurl, 1.40, .bodyweightPlusAdded),
         "ex-glute-ham-raise":                 Profile(.legCurl, 1.20, .bodyweightPlusAdded),
 
@@ -383,8 +384,10 @@ enum StrengthStandards {
         // MARK: Abs — the loaded ones
         "ex-cable-crunch":                    Profile(.elbowExtension, 1.10),
         "ex-kneeling-rope-crunch":            Profile(.elbowExtension, 1.10),
+        "ex-machine-crunch":                  Profile(.elbowExtension, 1.10),
         "ex-cable-woodchop":                  Profile(.lateralRaise, 1.30),
         "ex-cable-woodchopper-high-low":      Profile(.lateralRaise, 1.30),
+        "ex-rotary-torso":                    Profile(.lateralRaise, 1.30),
         "ex-pallof-press":                    Profile(.lateralRaise, 1.10),
         "ex-single-arm-pallof-press":         Profile(.lateralRaise, 0.70),
         "ex-russian-twist":                   Profile(.lateralRaise, 0.90),

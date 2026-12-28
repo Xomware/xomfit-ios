@@ -1368,6 +1368,7 @@ private struct ExerciseCard: View {
                         onPositionChanged: { pos in viewModel.setPosition(exerciseIndex: exerciseIndex, position: pos) },
                         onLateralityChanged: { lat in viewModel.setLaterality(exerciseIndex: exerciseIndex, laterality: lat) },
                         onMachineChanged: { id in viewModel.setMachine(exerciseIndex: exerciseIndex, machineId: id) },
+                        onCurveProgram: { settings in viewModel.applyCurveProgram(exerciseIndex: exerciseIndex, settings: settings) },
                         onNotesChanged: { notes in viewModel.setNotes(exerciseIndex: exerciseIndex, notes: notes) },
                         onRestSecondsChanged: { secs in viewModel.setRestSeconds(exerciseIndex: exerciseIndex, seconds: secs) },
                         defaultRestSeconds: Int(viewModel.defaultRestDuration)
@@ -1752,6 +1753,9 @@ private struct ExerciseCard: View {
             onToggleSkip: {
                 viewModel.toggleSkip(exerciseIndex: exerciseIndex, setIndex: setIdx)
             },
+            onCurveSettingChange: exercise.selectedMachine?.hasCurveSetting == true ? { value in
+                viewModel.setCurveSetting(exerciseIndex: exerciseIndex, setIndex: setIdx, to: value)
+            } : nil,
             lateralityLabel: exercise.selectedLaterality != .bilateral ? (exercise.exercise.muscleGroups.contains(where: { [.quads, .hamstrings, .glutes, .calves].contains($0) }) ? "/leg" : "/arm") : nil,
             lastSet: viewModel.lastSetHint(exerciseIndex: exerciseIndex, setIndex: setIdx),
             previousSet: viewModel.previousSet(exerciseIndex: exerciseIndex, setIndex: setIdx),

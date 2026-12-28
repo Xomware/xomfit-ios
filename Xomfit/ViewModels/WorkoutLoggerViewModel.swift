@@ -559,13 +559,26 @@ final class WorkoutLoggerViewModel {
     /// recovery nothing shifts, which errs toward leaving numbers alone.
     @ObservationIgnored private var plannedValues: [String: (weight: Double, reps: Int)] = [:]
 
-    private func prefill(for exercise: WorkoutExercise, ordinal: Int) -> (weight: Double, reps: Int) {
+    private func prefill(for exercise: WorkoutExercise, ordinal: Int, curveSetting: Int? = nil) -> (weight: Double, reps: Int) {
         history.prefill(
             variantKey: ExerciseVariant.key(for: exercise),
             machineId: exercise.selectedMachineId,
+            curveSetting: curveSetting,
             equipment: exercise.exercise.equipment,
             ordinal: ordinal
         )
+    }
+
+    /// Prefill for an existing set. On a curve machine each setting is its own
+    /// load, so the set's position counts only earlier sets at its setting.
+    private func prefill(for exercise: WorkoutExercise, setIndex: Int) -> (weight: Double, reps: Int) {
+        prefill(for: exercise, ordinal: ordinal(in: exercise, setIndex: setIndex),
+                curveSetting: exercise.sets[setIndex].curveSetting)
+    }
+
+    private func ordinal(in exercise: WorkoutExercise, setIndex: Int) -> Int {
+        let setting = exercise.sets[setIndex].curveSetting
+        return exercise.sets[..<setIndex].filter { !$0.isDropSet && $0.curveSetting == setting }.count
     }
 
     /// Applies a change to what an exercise is (variant, machine or the
@@ -580,14 +593,17 @@ final class WorkoutLoggerViewModel {
         guard ExerciseVariant.key(for: after) != ExerciseVariant.key(for: before)
             || after.selectedMachineId != before.selectedMachineId else { return }
 
-        var ordinal = 0
-        for idx in exercises[exerciseIndex].sets.indices {
-            let set = exercises[exerciseIndex].sets[idx]
+        if after.selectedMachine?.hasCurveSetting != true {
+            for idx in after.sets.indices where after.sets[idx].isPending {
+                exercises[exerciseIndex].sets[idx].curveSetting = nil
+            }
+        }
+        for idx in before.sets.indices {
+            let set = before.sets[idx]
             guard !set.isDropSet else { continue }
-            defer { ordinal += 1 }
-            let old = prefill(for: before, ordinal: ordinal)
+            let old = prefill(for: before, setIndex: idx)
             guard set.isPending, set.weight == old.weight, set.reps == old.reps else { continue }
-            let new = prefill(for: after, ordinal: ordinal)
+            let new = prefill(for: exercises[exerciseIndex], setIndex: idx)
             exercises[exerciseIndex].sets[idx].weight = new.weight
             exercises[exerciseIndex].sets[idx].reps = new.reps
             plannedValues[set.id] = new
@@ -623,12 +639,13 @@ final class WorkoutLoggerViewModel {
         // Walk backwards through prior set indices and grab the first completed
         // non-drop set. Prior sets in `sets` are session sets, so any completed
         // entry here was just logged in this workout.
-        if setIndex > 0 {
+        if setIndex > 0, exercise.sets.indices.contains(setIndex) {
             for priorIdx in stride(from: setIndex - 1, through: 0, by: -1) {
                 guard exercise.sets.indices.contains(priorIdx) else { continue }
                 let prior = exercise.sets[priorIdx]
                 let isCompleted = prior.completedAt != Date.distantPast
-                if isCompleted, !prior.isDropSet, prior.weight > 0, prior.reps > 0 {
+                let sameSetting = prior.curveSetting == exercise.sets[setIndex].curveSetting
+                if isCompleted, !prior.isDropSet, sameSetting, prior.weight > 0, prior.reps > 0 {
                     return prior
                 }
             }
@@ -672,9 +689,13 @@ final class WorkoutLoggerViewModel {
     func previousSet(exerciseIndex: Int, setIndex: Int) -> WorkoutSet? {
         guard let set = set(exerciseIndex: exerciseIndex, setIndex: setIndex), !set.isDropSet else { return nil }
         let exercise = exercises[exerciseIndex]
-        let ordinal = exercise.sets[..<setIndex].filter { !$0.isDropSet }.count
-        let previous = history.previousSets(variantKey: ExerciseVariant.key(for: exercise), machineId: exercise.selectedMachineId)
-        return previous.indices.contains(ordinal) ? previous[ordinal] : nil
+        let position = ordinal(in: exercise, setIndex: setIndex)
+        let previous = history.previousSets(
+            variantKey: ExerciseVariant.key(for: exercise),
+            machineId: exercise.selectedMachineId,
+            curveSetting: set.curveSetting
+        )
+        return previous.indices.contains(position) ? previous[position] : nil
     }
 
     /// What the last removal took out, so the undo toast can put it back.
@@ -1010,6 +1031,38 @@ final class WorkoutLoggerViewModel {
             exercises[exerciseIndex].sets[setIndex].weightMode == .total ? .perSide : .total
     }
 
+    func setCurveSetting(exerciseIndex: Int, setIndex: Int, to setting: Int?) {
+        guard exercises.indices.contains(exerciseIndex),
+              exercises[exerciseIndex].sets.indices.contains(setIndex) else { return }
+        let set = exercises[exerciseIndex].sets[setIndex]
+        let untouched = set.isPending && !set.isDropSet
+            && (plannedValues[set.id].map { $0.weight == set.weight && $0.reps == set.reps } ?? (set.weight == 0 && set.reps == 0))
+        exercises[exerciseIndex].sets[setIndex].curveSetting = setting
+        guard untouched else { return }
+        let values = prefill(for: exercises[exerciseIndex], setIndex: setIndex)
+        // No history anywhere on this lift: keep the numbers the set already has.
+        guard values.weight > 0 || values.reps > 0 else { return }
+        exercises[exerciseIndex].sets[setIndex].weight = values.weight
+        exercises[exerciseIndex].sets[setIndex].reps = values.reps
+        plannedValues[set.id] = values
+    }
+
+    /// Tags the exercise's pending working sets with `settings` in order,
+    /// adding sets when there are fewer. Completed sets keep what they were done at.
+    func applyCurveProgram(exerciseIndex: Int, settings: [Int]) {
+        guard exercises.indices.contains(exerciseIndex) else { return }
+        var pending = exercises[exerciseIndex].sets.indices.filter {
+            exercises[exerciseIndex].sets[$0].isPending && !exercises[exerciseIndex].sets[$0].isDropSet
+        }
+        while pending.count < settings.count {
+            addSet(to: exerciseIndex)
+            pending.append(exercises[exerciseIndex].sets.count - 1)
+        }
+        for (setIndex, setting) in zip(pending, settings) {
+            setCurveSetting(exerciseIndex: exerciseIndex, setIndex: setIndex, to: setting)
+        }
+    }
+
     // MARK: - Progressive Overload Auto-fill
 
     /// Moves the lifter's untouched pending sets by however far the completed
@@ -1024,7 +1077,7 @@ final class WorkoutLoggerViewModel {
 
         for idx in exercises[exerciseIndex].sets.indices where idx > setIndex {
             let set = exercises[exerciseIndex].sets[idx]
-            guard set.isPending, !set.isDropSet,
+            guard set.isPending, !set.isDropSet, set.curveSetting == done.curveSetting,
                   let planned = plannedValues[set.id],
                   set.weight == planned.weight, set.reps == planned.reps else { continue }
             let next = (weight: max(planned.weight + delta, 0), reps: planned.reps == 0 ? done.reps : planned.reps)

@@ -40,6 +40,10 @@ struct WorkoutSet: Codable, Identifiable, Hashable {
     /// rest entirely (drop-set chains) are false — there was no clock to beat.
     var beatRestTimer: Bool = false
 
+    /// Prime SmartStrength setting (1-5) this set was done at; nil off curve
+    /// machines. Weights at different settings are not comparable.
+    var curveSetting: Int?
+
     // MARK: - Form Check Video (optional attachment)
     var videoLocalURL: URL?       // locally saved clip after recording
     var videoRemoteURL: URL?      // uploaded to Supabase Storage
@@ -59,6 +63,7 @@ struct WorkoutSet: Codable, Identifiable, Hashable {
         skippedAt: Date? = nil,
         isDropSet: Bool = false,
         beatRestTimer: Bool = false,
+        curveSetting: Int? = nil,
         videoLocalURL: URL? = nil,
         videoRemoteURL: URL? = nil
     ) {
@@ -73,6 +78,7 @@ struct WorkoutSet: Codable, Identifiable, Hashable {
         self.skippedAt = skippedAt
         self.isDropSet = isDropSet
         self.beatRestTimer = beatRestTimer
+        self.curveSetting = curveSetting
         self.videoLocalURL = videoLocalURL
         self.videoRemoteURL = videoRemoteURL
     }
@@ -101,6 +107,7 @@ struct WorkoutSet: Codable, Identifiable, Hashable {
         skippedAt = try c.decodeIfPresent(Date.self, forKey: .skippedAt)
         isDropSet = try c.decodeIfPresent(Bool.self, forKey: .isDropSet) ?? false
         beatRestTimer = try c.decodeIfPresent(Bool.self, forKey: .beatRestTimer) ?? false
+        curveSetting = try c.decodeIfPresent(Int.self, forKey: .curveSetting)
         videoLocalURL = try c.decodeIfPresent(URL.self, forKey: .videoLocalURL)
         videoRemoteURL = try c.decodeIfPresent(URL.self, forKey: .videoRemoteURL)
     }

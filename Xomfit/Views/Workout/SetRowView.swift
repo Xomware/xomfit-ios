@@ -42,6 +42,9 @@ struct SetRowView: View {
     /// Toggles "not doing this one". Skipped sets stop counting as work
     /// remaining and are dropped at save.
     var onToggleSkip: (() -> Void)? = nil
+    /// Set on curve (Prime SmartStrength) machines; turns the set number into
+    /// a setting menu.
+    var onCurveSettingChange: ((Int?) -> Void)? = nil
     var lateralityLabel: String? = nil
     /// Most recent set the user has logged for this exercise from history.
     /// Drives the "Last: 135×8" hint on the active row. nil = first time doing this exercise.
@@ -137,6 +140,7 @@ struct SetRowView: View {
         onFillMaxPlus5: (() -> Void)? = nil,
         onBecomeActive: (() -> Void)? = nil,
         onToggleSkip: (() -> Void)? = nil,
+        onCurveSettingChange: ((Int?) -> Void)? = nil,
         lateralityLabel: String? = nil,
         lastSet: WorkoutSet? = nil,
         previousSet: WorkoutSet? = nil,
@@ -155,6 +159,7 @@ struct SetRowView: View {
         self.onFillMaxPlus5 = onFillMaxPlus5
         self.onBecomeActive = onBecomeActive
         self.onToggleSkip = onToggleSkip
+        self.onCurveSettingChange = onCurveSettingChange
         self.lateralityLabel = lateralityLabel
         self.lastSet = lastSet
         self.previousSet = previousSet
@@ -253,6 +258,29 @@ struct SetRowView: View {
         }
     }
 
+    private func curveSettingMenu(_ onChange: @escaping (Int?) -> Void) -> some View {
+        Menu {
+            Picker("Setting", selection: Binding(get: { workoutSet.curveSetting }, set: onChange)) {
+                ForEach(Array(CurveSetting.all), id: \.self) { value in
+                    Text("\(value) · \(CurveSetting.region(value))").tag(Optional(value))
+                }
+            }
+        } label: {
+            VStack(spacing: 0) {
+                Text("\(setNumber)")
+                    .font(.subheadline.weight(.bold).monospaced())
+                    .foregroundStyle(isCompleted ? Theme.accent : Theme.textSecondary)
+                Text(workoutSet.curveSetting.map { "S\($0)" } ?? "S–")
+                    .font(.system(size: 9, weight: .black))
+                    .foregroundStyle(workoutSet.curveSetting == nil ? Theme.textTertiary : Theme.accent)
+            }
+            .frame(width: SetRowLayout.numberWidth, alignment: .center)
+            .frame(minHeight: 40)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel("Set \(setNumber), setting \(workoutSet.curveSetting.map(String.init) ?? "not set")")
+    }
+
     // MARK: - Main row (weight / reps / complete)
 
     private var mainRow: some View {
@@ -294,6 +322,8 @@ struct SetRowView: View {
                         .padding(.vertical, 1)
                         .background(Theme.accent.opacity(0.18))
                         .clipShape(.capsule)
+                } else if let onCurveSettingChange {
+                    curveSettingMenu(onCurveSettingChange)
                 } else {
                     Text("\(setNumber)")
                         .font(.subheadline.weight(.bold).monospaced())

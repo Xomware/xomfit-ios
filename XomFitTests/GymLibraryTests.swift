@@ -76,15 +76,18 @@ final class GymLibraryTests: XCTestCase {
         XCTAssertTrue(library.gyms.isEmpty)
     }
 
-    func testMachineOptionsPreferActiveGymsMachines() {
+    func testMachineOptionsListGymMachinesFirstAndHideNone() {
         let library = GymLibrary(defaults: defaults)
         library.load(userId: "u1")
-        XCTAssertGreaterThan(library.machineOptions(for: "ex-leg-press").count, 1)
+        let catalog = MachineCatalog.machines(for: "ex-leg-press").map(\.id)
+        XCTAssertGreaterThan(catalog.count, 1)
+        XCTAssertEqual(library.machineOptions(for: "ex-leg-press").map(\.id), catalog)
 
         library.saveGym(GymProfile(name: "Carbon", machineIds: [leg]))
-        XCTAssertEqual(library.machineOptions(for: "ex-leg-press").map(\.id), [leg])
-        // Nothing at this gym for the lift → fall back to the catalog.
-        XCTAssertFalse(library.machineOptions(for: "ex-hack-squat").isEmpty)
+        let options = library.machineOptions(for: "ex-leg-press").map(\.id)
+        XCTAssertEqual(options.first, leg)
+        XCTAssertEqual(Set(options), Set(catalog))
+        XCTAssertEqual(options.count, catalog.count)
     }
 
     func testCatalogMapsOnlyToRealExercises() {
@@ -93,5 +96,13 @@ final class GymLibraryTests: XCTestCase {
                 XCTAssertNotNil(ExerciseDatabase.byId[id], "\(machine.id) maps to unknown exercise \(id)")
             }
         }
+    }
+
+    func testOnlyPrimeMachinesHaveCurveSettings() {
+        let prime = MachineCatalog.all.filter { $0.brand == "Prime" }
+        XCTAssertEqual(Dictionary(grouping: prime, by: \.series).mapValues(\.count),
+                       ["Plate Loaded": 17, "Hybrid": 25, "Evolution": 12])
+        XCTAssertTrue(prime.allSatisfy(\.hasCurveSetting))
+        XCTAssertFalse(MachineCatalog.all.contains { $0.brand != "Prime" && $0.hasCurveSetting })
     }
 }

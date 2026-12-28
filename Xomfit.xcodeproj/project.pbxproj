@@ -17,6 +17,7 @@
 		2E0814631D3573245276EA81 /* RestTimerWallClockTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 371C60FE1A1B658763543895 /* RestTimerWallClockTests.swift */; };
 		33BF9460FA3689B72A976DE6 /* TierConsistencyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3883628571952010C9F9B667 /* TierConsistencyTests.swift */; };
 		3AD31D27EAD82F60EE882599 /* AnimationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 325D34C169BA7253ADECB318 /* AnimationTests.swift */; };
+		3C57B9B41D4732A603C5E90E /* CurveSettingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B42375AB624E13290E1BC6 /* CurveSettingTests.swift */; };
 		4361874E4BAC7BF8E4D6AAAD /* NumberEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F598AFE9ECEBE9D1CE5C308 /* NumberEntryView.swift */; };
 		4B29E29052245B3988552687 /* HealthKitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F29F23492F5F635F00683551 /* HealthKitTests.swift */; };
 		559876733DC9EF573203A679 /* SupersetPairingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E678B524FF56A6D502AF09B9 /* SupersetPairingTests.swift */; };
@@ -215,6 +216,7 @@
 		F2FA6B092F7C0635009E1AB8 /* XomfitWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = XomfitWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		F2FA6B0B2F7C0635009E1AB8 /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
 		F2FA6B0D2F7C0635009E1AB8 /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		F4B42375AB624E13290E1BC6 /* CurveSettingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CurveSettingTests.swift; sourceTree = "<group>"; };
 		F679CA7346950355AE957485 /* WorkoutSkipCursorTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WorkoutSkipCursorTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -330,6 +332,7 @@
 				9D796DFE7275099589DADC0E /* WorkoutGeneratorGymTests.swift */,
 				8E4ABE5C72239A461BA02212 /* WorkoutKeepAliveTests.swift */,
 				0068A37E0D7CB3240A8A1469 /* WeightRecommenderTests.swift */,
+				F4B42375AB624E13290E1BC6 /* CurveSettingTests.swift */,
 			);
 			path = XomfitTests;
 			sourceTree = "<group>";
@@ -821,6 +824,7 @@
 				08302129E16A89B555C615D5 /* WorkoutGeneratorGymTests.swift in Sources */,
 				BBDFA6A607F588651EC2CC3F /* WorkoutKeepAliveTests.swift in Sources */,
 				56A4ED306DCB73FD3A1C67BA /* WeightRecommenderTests.swift in Sources */,
+				3C57B9B41D4732A603C5E90E /* CurveSettingTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -112,6 +112,7 @@ struct WorkoutFocusView: View {
                                 onPositionChanged: { pos in viewModel.setPosition(exerciseIndex: viewModel.focusExerciseIndex, position: pos) },
                                 onLateralityChanged: { lat in viewModel.setLaterality(exerciseIndex: viewModel.focusExerciseIndex, laterality: lat) },
                                 onMachineChanged: { id in viewModel.setMachine(exerciseIndex: viewModel.focusExerciseIndex, machineId: id) },
+                        onCurveProgram: { settings in viewModel.applyCurveProgram(exerciseIndex: viewModel.focusExerciseIndex, settings: settings) },
                                 onNotesChanged: { notes in viewModel.setNotes(exerciseIndex: viewModel.focusExerciseIndex, notes: notes) },
                                 onRestSecondsChanged: { secs in viewModel.setRestSeconds(exerciseIndex: viewModel.focusExerciseIndex, seconds: secs) },
                                 defaultRestSeconds: Int(viewModel.defaultRestDuration)
@@ -146,6 +147,15 @@ struct WorkoutFocusView: View {
 
                     // MIDDLE — weight / reps / done at natural content height.
                     VStack(spacing: Theme.Spacing.md) {
+                        if let machine = exercise.selectedMachine, machine.hasCurveSetting {
+                            CurveSettingPicker(setting: currentSet.curveSetting, loading: machine.loading) { value in
+                                viewModel.setCurveSetting(
+                                    exerciseIndex: viewModel.focusExerciseIndex,
+                                    setIndex: viewModel.focusSetIndex,
+                                    to: value
+                                )
+                            }
+                        }
                         weightDisplay(currentSet: currentSet)
                         repsDisplay(currentSet: currentSet)
                         doneButton(currentSet: currentSet)

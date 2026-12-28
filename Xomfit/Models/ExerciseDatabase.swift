@@ -1087,6 +1087,17 @@ struct ExerciseDatabase {
         Exercise(id: "ex-sled-push", name: "Sled Push", muscleGroups: [.quads, .glutes, .calves], equipment: .other, category: .compound,
                  description: "Drive a loaded sled across the floor. Leg work with no eccentric, so little soreness.",
                  tips: ["Arms locked or bent, body at a low angle", "Short, powerful steps", "Push for distance or time"]),
+        Exercise(id: "ex-machine-crunch", name: "Machine Ab Crunch", muscleGroups: [.abs], equipment: .machine, category: .isolation,
+                 description: "Seated crunch against a pad or handles. Loaded ab flexion with the back supported.",
+                 tips: ["Crunch with the abs, not the arms", "Round the spine toward the hips", "Pause and squeeze at the bottom"]),
+        Exercise(id: "ex-machine-back-extension", name: "Back Extension Machine", muscleGroups: [.back, .glutes], equipment: .machine, category: .isolation,
+                 description: "Seated, extend the torso back against a pad. Lower-back work without a bar.",
+                 tips: ["Set the pad across the upper back", "Move through the hips and lower back, not the neck", "Stop at upright, don't hyperextend"],
+                 recommendedStretchIds: ["st-hamstring-stretch"]),
+        Exercise(id: "ex-rotary-torso", name: "Rotary Torso Machine", muscleGroups: [.abs], equipment: .machine, category: .isolation,
+                 description: "Seated, rotate the torso against resistance. Oblique work with the hips locked in place.",
+                 tips: ["Lock the legs in so the hips stay square", "Rotate from the ribs, not the arms", "Train both directions evenly"],
+                 supportsUnilateral: true),
     ]
 
     // MARK: - Search

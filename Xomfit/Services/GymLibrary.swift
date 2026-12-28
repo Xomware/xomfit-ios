@@ -58,12 +58,13 @@ final class GymLibrary {
         save()
     }
 
-    /// Machines to offer when logging an exercise: the active gym's if it has
-    /// any for this lift, otherwise the whole catalog — gym lists are often
-    /// incomplete, and hiding a machine the lifter is standing at is worse.
+    /// Machines to offer when logging an exercise: every catalog machine for the
+    /// lift, the active gym's first. A gym list orders, never hides — machines
+    /// added to the catalog after the gym was saved would otherwise be unreachable.
     func machineOptions(for exerciseId: String) -> [Machine] {
-        let atGym = activeGym?.machines(for: exerciseId) ?? []
-        return atGym.isEmpty ? MachineCatalog.machines(for: exerciseId) : atGym
+        let all = MachineCatalog.machines(for: exerciseId)
+        let atGym = activeGym?.machineIds ?? []
+        return all.filter { atGym.contains($0.id) } + all.filter { !atGym.contains($0.id) }
     }
 
     func settings(for machineId: String) -> MachineSettings {
