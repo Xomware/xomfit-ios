@@ -142,3 +142,38 @@ final class CurveSettingSessionTests: XCTestCase {
         XCTAssertEqual(sut.lastSetHint(exerciseIndex: 0, setIndex: 2)?.weight, 100)
     }
 }
+
+@MainActor
+final class CurveProgramTests: XCTestCase {
+
+    private var sut: WorkoutLoggerViewModel!
+
+    override func setUp() {
+        super.setUp()
+        sut = WorkoutLoggerViewModel()
+        sut.startWorkout(name: "Test", userId: "test-user")
+        sut.addExercise(ExerciseDatabase.all[0])
+        while sut.exercises[0].sets.count > 1 { sut.removeSet(exerciseIndex: 0, setIndex: 1) }
+    }
+
+    override func tearDown() {
+        sut.discardWorkout()
+        sut = nil
+        super.tearDown()
+    }
+
+    func testFiveSetProgramAddsSetsAndTagsThemInOrder() {
+        sut.applyCurveProgram(exerciseIndex: 0, settings: Array(CurveSetting.all))
+        XCTAssertEqual(sut.exercises[0].sets.map(\.curveSetting), [1, 2, 3, 4, 5])
+    }
+
+    func testProgramLeavesCompletedSetsAlone() {
+        sut.setCurveSetting(exerciseIndex: 0, setIndex: 0, to: 5)
+        sut.updateSet(exerciseIndex: 0, setIndex: 0, weight: 80, reps: 10)
+        sut.completeSet(exerciseIndex: 0, setIndex: 0)
+
+        sut.applyCurveProgram(exerciseIndex: 0, settings: [1, 2, 3])
+
+        XCTAssertEqual(sut.exercises[0].sets.map(\.curveSetting), [5, 1, 2, 3])
+    }
+}

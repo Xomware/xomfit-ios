@@ -10,6 +10,8 @@ struct ExerciseConfigRow: View {
     var onLateralityChanged: ((Laterality) -> Void)? = nil
     /// Toggles the selected machine by `MachineCatalog` id. When omitted, the machine row is hidden.
     var onMachineChanged: ((String) -> Void)? = nil
+    /// Tags the exercise's pending sets with these curve settings, in order.
+    var onCurveProgram: (([Int]) -> Void)? = nil
     /// Optional notes handler. Pass nil/empty to clear. When omitted, the notes pill is hidden.
     var onNotesChanged: ((String?) -> Void)? = nil
     /// Optional per-exercise rest override handler. Pass nil to clear (use global). When omitted,
@@ -22,6 +24,7 @@ struct ExerciseConfigRow: View {
     @State private var showNotesSheet = false
     @State private var showRestSheet = false
     @State private var settingsMachine: Machine?
+    @State private var guideMachine: Machine?
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.tight) {
@@ -37,6 +40,15 @@ struct ExerciseConfigRow: View {
             }
             if let machine = exercise.selectedMachine {
                 machineSetupPill(machine)
+            }
+            if let machine = exercise.selectedMachine, machine.hasCurveSetting {
+                configSection(label: "Program") {
+                    if let onCurveProgram {
+                        configPill(label: "3-set", isSelected: false) { onCurveProgram([1, 2, 3]) }
+                        configPill(label: "5-set", isSelected: false) { onCurveProgram(Array(CurveSetting.all)) }
+                    }
+                    configPill(label: "How settings work", isSelected: false) { guideMachine = machine }
+                }
             }
             if let grips = exercise.selectedMachine?.grips ?? exercise.exercise.supportedGrips {
                 configSection(label: "Grip") {
@@ -83,6 +95,10 @@ struct ExerciseConfigRow: View {
             if onNotesChanged != nil || onRestSecondsChanged != nil {
                 extrasRow
             }
+        }
+        .sheet(item: $guideMachine) { machine in
+            CurveSettingsGuideSheet(machine: machine)
+                .presentationDetents([.large])
         }
         .sheet(item: $settingsMachine) { machine in
             MachineSettingsSheet(machine: machine)

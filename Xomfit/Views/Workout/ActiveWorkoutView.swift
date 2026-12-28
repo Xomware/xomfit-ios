@@ -1368,6 +1368,7 @@ private struct ExerciseCard: View {
                         onPositionChanged: { pos in viewModel.setPosition(exerciseIndex: exerciseIndex, position: pos) },
                         onLateralityChanged: { lat in viewModel.setLaterality(exerciseIndex: exerciseIndex, laterality: lat) },
                         onMachineChanged: { id in viewModel.setMachine(exerciseIndex: exerciseIndex, machineId: id) },
+                        onCurveProgram: { settings in viewModel.applyCurveProgram(exerciseIndex: exerciseIndex, settings: settings) },
                         onNotesChanged: { notes in viewModel.setNotes(exerciseIndex: exerciseIndex, notes: notes) },
                         onRestSecondsChanged: { secs in viewModel.setRestSeconds(exerciseIndex: exerciseIndex, seconds: secs) },
                         defaultRestSeconds: Int(viewModel.defaultRestDuration)
