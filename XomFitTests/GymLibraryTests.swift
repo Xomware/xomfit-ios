@@ -97,4 +97,12 @@ final class GymLibraryTests: XCTestCase {
             }
         }
     }
+
+    func testOnlyPrimeMachinesHaveCurveSettings() {
+        let prime = MachineCatalog.all.filter { $0.brand == "Prime" }
+        XCTAssertEqual(Dictionary(grouping: prime, by: \.series).mapValues(\.count),
+                       ["Plate Loaded": 17, "Hybrid": 25, "Evolution": 12])
+        XCTAssertTrue(prime.allSatisfy(\.hasCurveSetting))
+        XCTAssertFalse(MachineCatalog.all.contains { $0.brand != "Prime" && $0.hasCurveSetting })
+    }
 }
